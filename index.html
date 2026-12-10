@@ -236,6 +236,8 @@
     .turno-btn { flex: 1; min-width: 200px; background: #11131f; color: #94a3b8; border: 2px solid #262a40; padding: 10px 16px; border-radius: 8px; font-weight: 900; font-size: 14px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; transition: all 0.2s; }
     .turno-btn small { font-size: 10px; font-weight: 700; opacity: 0.85; }
     .turno-btn.am.active { background: #b45309; border-color: #f59e0b; color: #fff; box-shadow: 0 0 12px rgba(245, 158, 11, 0.4); }
+    .edit-lider { cursor: pointer; margin-left: 4px; padding: 0 4px; border-radius: 4px; background: rgba(0,0,0,0.25); }
+    .edit-lider:hover { background: rgba(255,255,255,0.25); }
     .turno-btn.pm.active { background: #4338ca; border-color: #818cf8; color: #fff; box-shadow: 0 0 12px rgba(129, 140, 248, 0.4); }
 
     /* BARRA DA PLANILHA / SEMANA */
@@ -323,8 +325,8 @@
 
   <!-- ABAS DE TURNO: AM (LÍDER MARCELO) / PM (LÍDER HELDER) -->
   <div class="turno-nav">
-    <button id="turnoBtnAM" class="turno-btn am active" onclick="trocarTurno('AM')">☀️ ESCALA AM <small>Líder: MARCELO</small></button>
-    <button id="turnoBtnPM" class="turno-btn pm" onclick="trocarTurno('PM')">🌙 ESCALA PM <small>Líder: HELDER</small></button>
+    <button id="turnoBtnAM" class="turno-btn am active" onclick="trocarTurno('AM')">☀️ ESCALA AM <small>Líder: <span id="liderNomeAM">MARCELO</span><span class="edit-lider admin-only" title="Alterar nome do líder" onclick="event.stopPropagation(); editarLider('AM')">✏️</span></small></button>
+    <button id="turnoBtnPM" class="turno-btn pm" onclick="trocarTurno('PM')">🌙 ESCALA PM <small>Líder: <span id="liderNomePM">HELDER</span><span class="edit-lider admin-only" title="Alterar nome do líder" onclick="event.stopPropagation(); editarLider('PM')">✏️</span></small></button>
   </div>
 
   <!-- SEMANA + PLANILHA DE FOLGAS -->
@@ -573,6 +575,7 @@
           await salvarNoIndexedDB('turnoAtual', window.turnoAtual || 'AM');
           await salvarNoIndexedDB('planilhaEscala', window.planilhaEscala || null);
           await salvarNoIndexedDB('linkPlanilha', window.linkPlanilha || '');
+          await salvarNoIndexedDB('lideresTurno', window.lideresTurno || null);
 
           if (window.salvarNaNuvem && window.salvarNaNuvem()) {
             // o status é atualizado quando a nuvem confirmar
@@ -622,6 +625,9 @@
 
         const link = await carregarDoIndexedDB('linkPlanilha');
         if (link) window.linkPlanilha = link;
+
+        const lideres = await carregarDoIndexedDB('lideresTurno');
+        if (lideres && typeof lideres === 'object') window.lideresTurno = { ...window.lideresTurno, ...lideres };
 
       } catch (err) {
         console.warn("Nenhum dado prévio encontrado no IndexedDB.", err);
@@ -721,8 +727,40 @@
     // Qualquer outro código (F, FC, AL, FE, DV, DF, NC, BH...) = AUSENTE
 
     // Coluna "Lider" -> Turno
-    const MAPA_LIDER_TURNO = { 'MARCELO': 'AM', 'HELDER': 'PM' };
+    // Nomes padrão dos líderes; podem ser alterados pelo Admin no lápis ✏️ das abas de turno
+    const LIDERES_PADRAO = { AM: 'MARCELO', PM: 'HELDER' };
     const TURNOS = ['AM', 'PM'];
+    window.lideresTurno = { ...LIDERES_PADRAO };
+
+    // Descobre o turno pelo nome do líder escrito na planilha
+    // (aceita o nome completo ou só o primeiro nome igual)
+    function turnoDoLider(lider) {
+      const l = normalizarNome(lider);
+      if (!l) return null;
+      for (const t of TURNOS) {
+        if (normalizarNome(window.lideresTurno[t]) === l) return t;
+      }
+      for (const t of TURNOS) {
+        const nomeLider = normalizarNome(window.lideresTurno[t]);
+        if (nomeLider && nomeLider.split(' ')[0] === l.split(' ')[0]) return t;
+      }
+      return null;
+    }
+
+    function editarLider(turno) {
+      if (window.perfilAtual !== 'admin') return;
+      const atual = window.lideresTurno[turno] || '';
+      const novo = prompt(`Nome do líder da escala ${turno}:`, atual);
+      if (novo === null) return;
+      const nome = novo.trim().toUpperCase().replace(/\s+/g, ' ');
+      if (!nome) { alert('O nome do líder não pode ficar vazio.'); return; }
+      if (nome === atual) return;
+      window.lideresTurno[turno] = nome;
+      atualizarBotoesTurno();
+      // Reaplica a planilha para incluir na escala certa quem é do novo líder
+      if (window.planilhaEscala) aplicarDadosPlanilha(window.planilhaEscala);
+      if (window.agendarAutoSave) window.agendarAutoSave();
+    }
 
     // Atualiza as folgas automaticamente a cada 2 minutos (se houver link)
     const INTERVALO_ATUALIZACAO_MS = 2 * 60 * 1000;
@@ -788,6 +826,10 @@
         if (btn) btn.classList.toggle('active', t === window.turnoAtual);
       });
       document.getElementById('tituloTurno').textContent = window.turnoAtual;
+      TURNOS.forEach(t => {
+        const el = document.getElementById(`liderNome${t}`);
+        if (el) el.textContent = window.lideresTurno[t] || LIDERES_PADRAO[t];
+      });
     }
 
     function trocarTurno(turno) {
@@ -909,7 +951,7 @@
         const lider = normalizarNome(l[idxLider]);
         const codigos = {};
         colunasData.forEach(c => { codigos[c.iso] = normalizarNome(l[c.i]); });
-        pessoas[nome] = { lider, turno: MAPA_LIDER_TURNO[lider] || null, codigos };
+        pessoas[nome] = { lider, turno: turnoDoLider(lider), codigos };
       });
 
       const datas = colunasData.map(c => c.iso).sort();
@@ -928,7 +970,7 @@
         garantirDias(est);
         const jaTem = new Set(est.colaboradores.map(normalizarNome));
         Object.keys(dados.pessoas).forEach(nome => {
-          if (dados.pessoas[nome].turno === turno && !jaTem.has(nome)) {
+          if (turnoDoLider(dados.pessoas[nome].lider) === turno && !jaTem.has(nome)) {
             est.colaboradores.push(nome);
             adicionados++;
           }
@@ -1136,7 +1178,7 @@
        - Cada computador guarda uma cópia local (IndexedDB) para abrir rápido
          e continuar funcionando se a internet cair.                      */
     const CAMINHO_NUVEM = 'escalaMarceloHelder';
-    const PARTES_NUVEM = ['turnos/AM', 'turnos/PM', 'planilha', 'linkPlanilha'];
+    const PARTES_NUVEM = ['turnos/AM', 'turnos/PM', 'planilha', 'linkPlanilha', 'lideres'];
 
     const nuvem = {
       iniciada: false,
@@ -1191,7 +1233,8 @@
         'turnos/AM': JSON.stringify(window.dadosTurnos.AM || estadoVazio()),
         'turnos/PM': JSON.stringify(window.dadosTurnos.PM || estadoVazio()),
         'planilha': JSON.stringify(window.planilhaEscala || null),
-        'linkPlanilha': window.linkPlanilha || ''
+        'linkPlanilha': window.linkPlanilha || '',
+        'lideres': JSON.stringify(window.lideresTurno || LIDERES_PADRAO)
       };
     }
 
@@ -1262,6 +1305,9 @@
             window.linkPlanilha = remoto;
             const inp = document.getElementById('linkPlanilhaInput');
             if (inp && document.activeElement !== inp) inp.value = remoto;
+          } else if (k === 'lideres') {
+            const l = JSON.parse(remoto);
+            if (l && typeof l === 'object') window.lideresTurno = { ...LIDERES_PADRAO, ...l };
           }
         } catch (e) {
           console.error('Dado inválido na nuvem em ' + k, e);
@@ -1273,6 +1319,7 @@
 
       if (mudou) {
         carregarEstadoTurno(window.turnoAtual);
+        atualizarBotoesTurno();
         atualizarStatusPlanilha();
         window.renderEstruturas();
         if (abaAtual === 'dinamica') renderTabelaDinamica();
@@ -2318,7 +2365,7 @@
       captureArea.innerHTML = '';
 
       let htmlPrint = `<div style="display: flex; flex-direction: column; gap: 20px;">`;
-      htmlPrint += `<h2 style="text-align: center; color: #60a5fa; margin: 0 0 10px 0; font-size: 22px; font-weight: 900; text-transform: uppercase; letter-spacing: 1px;">ESCALA ${window.turnoAtual} - ${setor === 'rec' ? 'RECEBIMENTO GERAL' : 'DOUBLE CHECK'} - SEMANA ${fmtCurta(dataDoDia('segunda'))} A ${fmtCurta(dataDoDia('domingo'))}</h2>`;
+      htmlPrint += `<h2 style="text-align: center; color: #60a5fa; margin: 0 0 10px 0; font-size: 22px; font-weight: 900; text-transform: uppercase; letter-spacing: 1px;">ESCALA ${window.turnoAtual} (LÍDER: ${window.lideresTurno[window.turnoAtual] || ''}) - ${setor === 'rec' ? 'RECEBIMENTO GERAL' : 'DOUBLE CHECK'} - SEMANA ${fmtCurta(dataDoDia('segunda'))} A ${fmtCurta(dataDoDia('domingo'))}</h2>`;
 
       let diasParaImprimir = (modoPrint === 'dia_selecionado') ? [verDiaVal] : diasSemana;
 
