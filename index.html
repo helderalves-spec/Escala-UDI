@@ -261,6 +261,18 @@
     /* OPERADOR ESCALADO EM DIA DE FOLGA / AUSÊNCIA */
     .slot select.conflito-folga { background-color: #450a0a !important; color: #fecaca !important; border: 2px dashed #ef4444 !important; font-weight: 900; }
 
+    /* OPERADOR COLOCADO À MÃO EM POSTO SEM A COMPETÊNCIA */
+    .slot select.sem-skill { outline: 2px dashed #f97316; outline-offset: 1px; }
+
+    /* JANELA DE CONFIGURAÇÃO DO SORTEIO */
+    .secao-sorteio { background: #11131f; border: 1px solid #262a40; border-radius: 8px; padding: 10px; margin-bottom: 10px; }
+    .secao-sorteio-topo { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; font-size: 12px; color: #60a5fa; }
+    .cont-sorteio { font-size: 10px; color: #94a3b8; font-weight: 700; margin-right: auto; }
+    .lista-sorteio { max-height: 260px; overflow-y: auto; }
+    .item-sorteio { user-select: none; }
+    .item-sorteio.item-fora { opacity: 0.45; cursor: not-allowed; }
+    .grupo-sorteio-titulo { font-size: 10px; font-weight: 800; color: #94a3b8; text-transform: uppercase; margin: 8px 0 4px 0; }
+
     /* OCULTAR ELEMENTOS ADMIN QUANDO ESPECTADOR */
     body.is-viewer .admin-only { display: none !important; }
   </style>
@@ -460,6 +472,55 @@
       </div>
       <p style="font-size: 11px; color: #94a3b8;">Marque as funções que cada operador está apto/treinado a realizar. O sorteio automático vai respeitar estas marcações.</p>
       <div id="skillsListContainer"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIGURAR SORTEIO DO DIA -->
+  <div class="modal-overlay" id="modalSorteio">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modalSorteioTitulo">⚙️ Sorteio</h2>
+        <span class="close-modal" onclick="fecharModais()">✕</span>
+      </div>
+      <p style="font-size: 11px; color: #94a3b8; margin-top: 0;">
+        Marque quem entra no sorteio e quais mesas/cards serão sorteados neste dia.
+        Só os postos marcados são apagados e sorteados de novo; o que você preencheu à mão nos outros continua.
+        Quem está de folga/ausente já fica de fora.
+      </p>
+
+      <div class="secao-sorteio">
+        <div class="secao-sorteio-topo">
+          <b>👥 Pessoas no sorteio</b>
+          <span id="contPessoasSorteio" class="cont-sorteio"></span>
+          <input type="text" id="filtroPessoasSorteio" class="login-input" style="width: 160px;" placeholder="Filtrar nome..." oninput="filtrarPessoasSorteio(this.value)">
+          <button class="btn btn-outline-blue btn-sm" onclick="marcarTodasPessoasSorteio(true)">Marcar todos</button>
+          <button class="btn btn-outline-red btn-sm" onclick="marcarTodasPessoasSorteio(false)">Desmarcar todos</button>
+        </div>
+        <div id="listaPessoasSorteio" class="skill-checkbox-grid lista-sorteio"></div>
+      </div>
+
+      <div class="secao-sorteio">
+        <div class="secao-sorteio-topo">
+          <b>🗂️ Mesas / cards sorteados</b>
+          <span id="contPostosSorteio" class="cont-sorteio"></span>
+          <button class="btn btn-outline-blue btn-sm" onclick="marcarTodosPostosSorteio(true)">Marcar todas</button>
+          <button class="btn btn-outline-red btn-sm" onclick="marcarTodosPostosSorteio(false)">Desmarcar todas</button>
+        </div>
+        <div id="listaPostosSorteio"></div>
+      </div>
+
+      <div id="avisoSorteio" style="font-size: 11px; color: #fbbf24; font-weight: 700; min-height: 14px;"></div>
+
+      <div style="margin-top: 12px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn btn-outline-yellow" onclick="aplicarSorteioTodosDias()">📋 Copiar para todos os dias</button>
+          <button class="btn btn-outline-red" onclick="voltarPadraoSorteio()">↩️ Voltar ao padrão</button>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn btn-outline-blue" onclick="fecharModais()">Fechar</button>
+          <button class="btn btn-purple-solid" onclick="sortearPeloModal()">🎲 Sortear este dia</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -707,12 +768,14 @@
     ];
 
     // DOUBLE CHECK: quantidade total de mesas (todas normais, sem mesa de tratativa)
-    const TOTAL_MESAS_DC = 24;
+    const TOTAL_MESAS_DC = 26;
 
     const funcoesDC = [
       { id: 'puxar_gaiolas', label: 'PUXAR GAIOLAS', qtd: 4 },
       { id: 'pacotinhos', label: 'PACOTINHOS', qtd: 4 }
     ];
+    // Puxar Gaiolas e Pacotinhos têm 4 campos, mas o sorteio preenche só esta quantidade
+    const QTD_SORTEIO_EXTRA_DC = 2;
 
     /* ============================================================
        CONFIGURAÇÃO DA PLANILHA DE ESCALA (FOLGAS)
@@ -834,7 +897,8 @@
         escalaRecebimento: {},
         escalaDoubleCheck: {},
         letrasOperadores: {},
-        colaboradoresManuais: []
+        colaboradoresManuais: [],
+        configSorteio: { rec: {}, dc: {} }
       };
     }
 
@@ -846,6 +910,8 @@
       if (!estado.colaboradores) estado.colaboradores = [];
       if (!estado.skillsColaboradores) estado.skillsColaboradores = {};
       if (!Array.isArray(estado.colaboradoresManuais)) estado.colaboradoresManuais = [];
+      if (!estado.configSorteio || typeof estado.configSorteio !== 'object') estado.configSorteio = {};
+      ['rec', 'dc'].forEach(t => { if (!estado.configSorteio[t]) estado.configSorteio[t] = {}; });
       // Postos que deixaram de existir: Mesa 11/12 sem abastecedor/etiquetador
       // e Goleiro com só 2 pessoas (antes eram 4)
       const POSTOS_REMOVIDOS = ['m11_12_abastecedor', 'm11_12_etiquetador_1', 'm11_12_etiquetador_2',
@@ -863,7 +929,8 @@
         escalaRecebimento: window.escalaRecebimento,
         escalaDoubleCheck: window.escalaDoubleCheck,
         letrasOperadores: window.letrasOperadores,
-        colaboradoresManuais: window.colaboradoresManuais
+        colaboradoresManuais: window.colaboradoresManuais,
+        configSorteio: window.configSorteio
       };
     };
 
@@ -878,6 +945,7 @@
       window.escalaDoubleCheck = e.escalaDoubleCheck;
       window.letrasOperadores = e.letrasOperadores;
       window.colaboradoresManuais = e.colaboradoresManuais;
+      window.configSorteio = e.configSorteio;
     }
 
     function atualizarBotoesTurno() {
@@ -1104,6 +1172,11 @@
             if (novo !== antigo) delete est.skillsColaboradores[antigo];
           });
           est.colaboradoresManuais = est.colaboradoresManuais.filter(n => !troca.has(n));
+          ['rec', 'dc'].forEach(t => Object.values(est.configSorteio[t] || {}).forEach(cfg => {
+            if (Array.isArray(cfg.foraPessoas)) {
+              cfg.foraPessoas = cfg.foraPessoas.map(n => troca.has(n) ? troca.get(n) : n).filter(Boolean);
+            }
+          }));
         }
 
         listaChaves.forEach(k => {
@@ -1886,8 +1959,9 @@
           <div class="day-block" id="block_rec_${dia}">
             <div class="day-header ${dia}">
               <span>RECEBIMENTO GERAL ${window.turnoAtual} - ${nomesDias[dia].toUpperCase()} <span class="day-date">${fmtCurta(dataDoDia(dia))}</span></span>
-              ${htmlResumoDia(dia)}
+              ${htmlResumoDia(dia)}${htmlResumoSorteio('rec', dia)}
               <div class="day-header-actions admin-only">
+                <button class="btn btn-outline-yellow btn-sm" onclick="abrirConfigSorteio('rec', '${dia}')">⚙️ Sorteio</button>
                 <button class="btn btn-outline-purple btn-sm" onclick="sortearDia('rec', '${dia}')">🎲 Sortear Dia</button>
                 <button class="btn btn-outline-red btn-sm" onclick="resetarDia('rec', '${dia}')">🧹 Resetar</button>
               </div>
@@ -1959,8 +2033,9 @@
           <div class="day-block" id="block_dc_${dia}">
             <div class="day-header ${dia}">
               <span>DOUBLE CHECK ${window.turnoAtual} - ${nomesDias[dia].toUpperCase()} <span class="day-date">${fmtCurta(dataDoDia(dia))}</span></span>
-              ${htmlResumoDia(dia)}
+              ${htmlResumoDia(dia)}${htmlResumoSorteio('dc', dia)}
               <div class="day-header-actions admin-only">
+                <button class="btn btn-outline-yellow btn-sm" onclick="abrirConfigSorteio('dc', '${dia}')">⚙️ Sorteio</button>
                 <button class="btn btn-outline-purple btn-sm" onclick="sortearDia('dc', '${dia}')">🎲 Sortear Dia</button>
                 <button class="btn btn-outline-red btn-sm" onclick="resetarDia('dc', '${dia}')">🧹 Resetar</button>
               </div>
@@ -2160,7 +2235,7 @@
       if (window.perfilAtual !== 'admin') return;
       let html = '<table class="custom-table"><thead><tr><th>Colaborador</th><th>Competências / Funções Habilitadas</th></tr></thead><tbody>';
       
-      window.colaboradores.forEach(nome => {
+      window.colaboradores.forEach((nome, idxNome) => {
         if (!window.skillsColaboradores[nome]) {
           window.skillsColaboradores[nome] = funcoesDisponiveis.map(f => f.id);
         }
@@ -2170,7 +2245,7 @@
           const temSkill = window.skillsColaboradores[nome].includes(f.id);
           checks += `
             <label class="skill-item">
-              <input type="checkbox" ${temSkill ? 'checked' : ''} onchange="alternarSkill('${nome}', '${f.id}')">
+              <input type="checkbox" ${temSkill ? 'checked' : ''} onchange="alternarSkillIdx(${idxNome}, '${f.id}')">
               ${f.label}
             </label>
           `;
@@ -2183,6 +2258,11 @@
       html += '</tbody></table>';
       document.getElementById('skillsListContainer').innerHTML = html;
       document.getElementById('modalSkills').classList.add('active');
+    }
+
+    function alternarSkillIdx(idx, skillId) {
+      const nome = window.colaboradores[idx];
+      if (nome) alternarSkill(nome, skillId);
     }
 
     function alternarSkill(nome, skillId) {
@@ -2218,120 +2298,343 @@
     }
 
     /* ============================================================
-       REGRAS DO SORTEIO DO RECEBIMENTO
-       - Sorteia só os cards das Mesas 1 a 6 (Mesa 1/2, 3/4 e 5/6)
-       - Card Capacidade: só 5 ruas, com 3 pessoas por rua
-         (1 Pescador + 2 separando)
-       - Os demais cards ficam para preencher à mão
+       REGRAS DO SORTEIO
+       - Cada dia tem a sua configuração (botão ⚙️ Sorteio no cabeçalho do dia):
+         quais PESSOAS entram e quais MESAS/CARDS são sorteados.
+       - Padrão do Recebimento: Mesas 1 a 6 (1/2, 3/4, 5/6) e Card Capacidade
+         ruas 1 a 5, com 3 pessoas por rua (1 Pescador + 2 separando).
+       - Padrão do Double Check: todas as mesas + Puxar Gaiolas e Pacotinhos
+         (2 pessoas em cada um).
+       - Só os postos marcados são apagados e sorteados de novo; o que foi
+         preenchido à mão nos outros postos continua, e essas pessoas não
+         entram de novo no sorteio daquele dia.
        ============================================================ */
     const MESAS_SORTEIO_REC = ['m1_2', 'm3_4', 'm5_6'];
     const RUAS_SORTEIO_REC = 5;
     const PESSOAS_POR_RUA = 3;
+    const TOTAL_RUAS_CAPACIDADE = 10;
 
-    function executarAlocacaoDiaRecebimento(dia, jaAlocadosNoDia, usoFuncaoSemana) {
-      window.escalaRecebimento[dia] = {};
+    // Lista de mesas/cards que podem ser sorteados em cada setor
+    function postosSorteio(tipo) {
+      const lista = [];
+      if (tipo === 'dc') {
+        for (let m = 1; m <= TOTAL_MESAS_DC; m++) lista.push({ id: `mesa_${m}`, label: `Mesa ${m}`, grupo: 'Mesas', padrao: true });
+        funcoesDC.forEach(f => lista.push({ id: f.id, label: `${f.label} (${QTD_SORTEIO_EXTRA_DC} pessoas)`, grupo: 'Cards', padrao: true }));
+        return lista;
+      }
+      colunasMesasRec.forEach(c => c.mesas.forEach(m =>
+        lista.push({ id: m.id, label: m.label, grupo: 'Mesas', padrao: MESAS_SORTEIO_REC.includes(m.id) })));
+      MESAS_VOLUMOSO.pares.forEach(par =>
+        lista.push({ id: par.id, label: `Volumoso ${par.mesas[0]} e ${par.mesas[1]}`, grupo: 'Mesas de Volumoso (bipador)', padrao: false }));
+      for (let r = 1; r <= TOTAL_RUAS_CAPACIDADE; r++) {
+        lista.push({ id: `rua_${r}`, label: `Rua ${r}`, grupo: `Card Capacidade (${PESSOAS_POR_RUA} pessoas por rua)`, padrao: r <= RUAS_SORTEIO_REC });
+      }
+      return lista;
+    }
 
-      const sortearPosto = (chave, funcao) => {
-        const candidatos = [...window.colaboradores].sort(() => Math.random() - 0.5);
+    // Campos (chave + função) de um posto: os que são sorteados e os que são apagados antes
+    function camposDoPosto(tipo, postoId) {
+      if (tipo === 'dc') {
+        const m = postoId.match(/^mesa_(\d+)$/);
+        if (m) {
+          const c = { chave: `dc_mesa_${m[1]}_1`, funcao: 'mesa_dc' };
+          return { sortear: [c], limpar: [c.chave] };
+        }
+        const ext = funcoesDC.find(f => f.id === postoId);
+        const limpar = [], sortear = [];
+        for (let i = 1; i <= ext.qtd; i++) {
+          limpar.push(`${ext.id}_${i}`);
+          if (i <= QTD_SORTEIO_EXTRA_DC) sortear.push({ chave: `${ext.id}_${i}`, funcao: ext.id });
+        }
+        return { sortear, limpar };
+      }
+      const m = postoId.match(/^rua_(\d+)$/);
+      if (m) {
+        const rua = +m[1], sortear = [];
+        for (let linha = 1; linha <= PESSOAS_POR_RUA; linha++) {
+          sortear.push({ chave: `extra_card_8p_${(rua - 1) * 4 + linha}`, funcao: 'card_8p' });
+        }
+        return { sortear, limpar: sortear.map(c => c.chave) };
+      }
+      if (MESAS_VOLUMOSO.pares.some(p => p.id === postoId)) {
+        const sortear = [1, 2].map(i => ({ chave: `${postoId}_bipador_${i}`, funcao: 'bipador' }));
+        return { sortear, limpar: sortear.map(c => c.chave) };
+      }
+      const sortear = ['abastecedor', 'bipador_1', 'etiquetador_1', 'bipador_2', 'etiquetador_2'].map(slot => ({
+        chave: `${postoId}_${slot}`,
+        funcao: slot.includes('bipador') ? 'bipador' : (slot.includes('etiquetador') ? 'etiquetador' : slot)
+      }));
+      return { sortear, limpar: sortear.map(c => c.chave) };
+    }
+
+    // Configuração do sorteio de um dia (só leitura; não cria nada)
+    function cfgSorteio(tipo, dia) {
+      const c = window.configSorteio && window.configSorteio[tipo];
+      return (c && c[dia]) || {};
+    }
+    // Configuração para alterar (cria se não existir)
+    function cfgSorteioEditavel(tipo, dia) {
+      if (!window.configSorteio) window.configSorteio = { rec: {}, dc: {} };
+      if (!window.configSorteio[tipo]) window.configSorteio[tipo] = {};
+      if (!window.configSorteio[tipo][dia]) window.configSorteio[tipo][dia] = {};
+      return window.configSorteio[tipo][dia];
+    }
+    function postosMarcados(tipo, dia) {
+      const cfg = cfgSorteio(tipo, dia);
+      if (Array.isArray(cfg.postos)) return new Set(cfg.postos);
+      return new Set(postosSorteio(tipo).filter(p => p.padrao).map(p => p.id));
+    }
+    function pessoaNoSorteio(tipo, dia, nome) {
+      const fora = cfgSorteio(tipo, dia).foraPessoas;
+      return !Array.isArray(fora) || !fora.includes(nome);
+    }
+    function sorteioPersonalizado(tipo, dia) {
+      const cfg = cfgSorteio(tipo, dia);
+      const padrao = new Set(postosSorteio(tipo).filter(p => p.padrao).map(p => p.id));
+      const marcados = postosMarcados(tipo, dia);
+      const postosDiferentes = marcados.size !== padrao.size || [...marcados].some(id => !padrao.has(id));
+      return postosDiferentes || (Array.isArray(cfg.foraPessoas) && cfg.foraPessoas.some(n => window.colaboradores.includes(n)));
+    }
+
+    // Sorteia um dia de um setor. Retorna quantos campos ficaram vazios por falta de gente.
+    function executarAlocacaoDia(tipo, dia, usoFuncaoSemana) {
+      const escala = (tipo === 'rec') ? window.escalaRecebimento : window.escalaDoubleCheck;
+      if (!escala[dia]) escala[dia] = {};
+      const doDia = escala[dia];
+
+      const marcados = postosMarcados(tipo, dia);
+      const itens = postosSorteio(tipo).filter(p => marcados.has(p.id)).map(p => camposDoPosto(tipo, p.id));
+      itens.forEach(it => it.limpar.forEach(k => delete doDia[k]));
+
+      // Quem ficou nos postos não sorteados não entra de novo neste dia
+      const jaAlocadosNoDia = new Set(Object.values(doDia).filter(n => n && n.trim() !== ''));
+      const candidatos = window.colaboradores
+        .filter(n => pessoaNoSorteio(tipo, dia, n))
+        .sort(() => Math.random() - 0.5);
+
+      let vazios = 0;
+      itens.forEach(it => it.sortear.forEach(({ chave, funcao }) => {
         const escolhido = obterProximoDisponivel(candidatos, jaAlocadosNoDia, usoFuncaoSemana, funcao, dia, 3);
         if (escolhido) {
-          window.escalaRecebimento[dia][chave] = escolhido;
+          doDia[chave] = escolhido;
           jaAlocadosNoDia.add(escolhido);
           usoFuncaoSemana[`${escolhido}|${funcao}`] = (usoFuncaoSemana[`${escolhido}|${funcao}`] || 0) + 1;
+        } else {
+          vazios++;
         }
-      };
+      }));
+      return vazios;
+    }
 
-      // CARDS DAS MESAS 1 A 6
-      const slotsMesa = ['abastecedor', 'bipador_1', 'etiquetador_1', 'bipador_2', 'etiquetador_2'];
-      MESAS_SORTEIO_REC.forEach(pairId => {
-        slotsMesa.forEach(slot => {
-          const funcao = slot.includes('bipador') ? 'bipador' : (slot.includes('etiquetador') ? 'etiquetador' : slot);
-          sortearPosto(`${pairId}_${slot}`, funcao);
+    function avisarVazios(lista) {
+      const comVazio = lista.filter(x => x.vazios > 0);
+      if (!comVazio.length) return;
+      alert('Alguns postos ficaram vazios por falta de pessoas selecionadas, presentes e com a competência:\n' +
+        comVazio.map(x => `• ${nomesDias[x.dia]}: ${x.vazios} posto(s) vazio(s)`).join('\n'));
+    }
+
+    // Conta quantas vezes cada pessoa já fez cada função nos outros dias da semana
+    // (para o "Sortear Dia" não repetir demais quem já fez aquela função)
+    function usoNosOutrosDias(tipo, diaIgnorado) {
+      const escala = (tipo === 'rec') ? window.escalaRecebimento : window.escalaDoubleCheck;
+      const uso = {};
+      diasSemana.forEach(dia => {
+        if (dia === diaIgnorado) return;
+        Object.entries(escala[dia] || {}).forEach(([key, nome]) => {
+          const funcao = funcaoDoPosto(key);
+          if (nome && funcao) uso[`${nome}|${funcao}`] = (uso[`${nome}|${funcao}`] || 0) + 1;
         });
       });
+      return uso;
+    }
 
-      // CARD CAPACIDADE: RUAS 1 A 5, CADA UMA COM PESCADOR (LINHA 1) + 2 SEPARANDO (LINHAS 2 E 3)
-      for (let rua = 1; rua <= RUAS_SORTEIO_REC; rua++) {
-        for (let linha = 1; linha <= PESSOAS_POR_RUA; linha++) {
-          const indexOp = (rua - 1) * 4 + linha;
-          sortearPosto(`extra_card_8p_${indexOp}`, 'card_8p');
-        }
-      }
+    // Descobre a função (skill) de um posto pela chave
+    function funcaoDoPosto(key) {
+      if (key.includes('abastecedor')) return 'abastecedor';
+      if (key.includes('bipador')) return 'bipador';
+      if (key.includes('etiquetador')) return 'etiquetador';
+      if (key.includes('card_8p')) return 'card_8p';
+      if (key.includes('gaioleiro')) return 'gaioleiro';
+      if (key.includes('volumosos')) return 'volumosos';
+      if (key.includes('handover')) return 'handover';
+      if (key.includes('dc_mesa')) return 'mesa_dc';
+      if (key.includes('puxar_gaiolas')) return 'puxar_gaiolas';
+      if (key.includes('pacotinhos')) return 'pacotinhos';
+      return '';
     }
 
     function sortearSemana() {
       if (window.perfilAtual !== 'admin') return;
       const tipo = (abaAtual === 'recebimento') ? 'rec' : 'dc';
       const usoFuncaoSemana = {};
-
-      if (tipo === 'rec') {
-        diasSemana.forEach(dia => {
-          const jaAlocadosNoDia = new Set();
-          executarAlocacaoDiaRecebimento(dia, jaAlocadosNoDia, usoFuncaoSemana);
-        });
-      } else {
-        diasSemana.forEach((dia) => {
-          window.escalaDoubleCheck[dia] = {};
-          const jaAlocadosNoDia = new Set();
-          const candidatosDoDia = [...window.colaboradores].sort(() => Math.random() - 0.5);
-
-          for (let m = 1; m <= TOTAL_MESAS_DC; m++) {
-            const funcTarget = 'mesa_dc';
-            const escolhido = obterProximoDisponivel(candidatosDoDia, jaAlocadosNoDia, usoFuncaoSemana, funcTarget, dia, 3);
-            if (escolhido) {
-              window.escalaDoubleCheck[dia][`dc_mesa_${m}_1`] = escolhido;
-              jaAlocadosNoDia.add(escolhido);
-              usoFuncaoSemana[`${escolhido}|${funcTarget}`] = (usoFuncaoSemana[`${escolhido}|${funcTarget}`] || 0) + 1;
-            }
-          }
-
-          funcoesDC.forEach(ext => {
-            const limiteAlocacao = (ext.id === 'pacotinhos') ? 2 : ext.qtd;
-
-            for (let i = 1; i <= limiteAlocacao; i++) {
-              const escolhido = obterProximoDisponivel(candidatosDoDia, jaAlocadosNoDia, usoFuncaoSemana, ext.id, dia, 3);
-              if (escolhido) {
-                window.escalaDoubleCheck[dia][`${ext.id}_${i}`] = escolhido;
-                jaAlocadosNoDia.add(escolhido);
-                usoFuncaoSemana[`${escolhido}|${ext.id}`] = (usoFuncaoSemana[`${escolhido}|${ext.id}`] || 0) + 1;
-              }
-            }
-          });
-        });
-      }
+      const resultado = diasSemana.map(dia => ({ dia, vazios: executarAlocacaoDia(tipo, dia, usoFuncaoSemana) }));
 
       window.renderEstruturas();
       if (window.agendarAutoSave) window.agendarAutoSave();
+      avisarVazios(resultado);
     }
 
     function sortearDia(tipo, dia) {
       if (window.perfilAtual !== 'admin') return;
-      if (tipo === 'rec') {
-        const jaAlocadosNoDia = new Set();
-        const usoFuncaoSemana = {};
-        executarAlocacaoDiaRecebimento(dia, jaAlocadosNoDia, usoFuncaoSemana);
-      } else {
-        const disponiveis = window.colaboradores.filter(c => disponivelNoDia(c, dia));
-        const embaralhados = [...disponiveis].sort(() => Math.random() - 0.5);
-        let idx = 0;
-
-        window.escalaDoubleCheck[dia] = {};
-        
-        for (let m = 1; m <= TOTAL_MESAS_DC; m++) {
-          if (idx < embaralhados.length) window.escalaDoubleCheck[dia][`dc_mesa_${m}_1`] = embaralhados[idx++];
-        }
-
-        funcoesDC.forEach(ext => {
-          const limiteAlocacao = (ext.id === 'pacotinhos') ? 2 : ext.qtd;
-
-          for (let i = 1; i <= limiteAlocacao; i++) {
-            if (idx < embaralhados.length) window.escalaDoubleCheck[dia][`${ext.id}_${i}`] = embaralhados[idx++];
-          }
-        });
-      }
+      const vazios = executarAlocacaoDia(tipo, dia, usoNosOutrosDias(tipo, dia));
 
       window.renderEstruturas();
       if (window.agendarAutoSave) window.agendarAutoSave();
+      avisarVazios([{ dia, vazios }]);
+    }
+
+    /* ---------- JANELA "⚙️ SORTEIO" DO DIA ---------- */
+    let modalSorteioAtual = null; // { tipo, dia, nomes: [...] }
+
+    function abrirConfigSorteio(tipo, dia) {
+      if (window.perfilAtual !== 'admin') return;
+      // Presentes primeiro (em ordem alfabética), depois quem está de folga/ausente
+      const nomes = [...window.colaboradores].sort((a, b) =>
+        (disponivelNoDia(b, dia) - disponivelNoDia(a, dia)) || a.localeCompare(b, 'pt-BR'));
+      modalSorteioAtual = { tipo, dia, nomes };
+      const setor = tipo === 'rec' ? 'Recebimento Geral' : 'Double Check';
+      document.getElementById('modalSorteioTitulo').textContent =
+        `⚙️ Sorteio ${window.turnoAtual} · ${setor} · ${nomesDias[dia]} ${fmtCurta(dataDoDia(dia))}`;
+      document.getElementById('filtroPessoasSorteio').value = '';
+
+      // Pessoas
+      let htmlP = '';
+      nomes.forEach((nome, i) => {
+        const st = statusColaborador(nome, dia);
+        const fora = st.tipo === 'folga' || st.tipo === 'ausente';
+        const marcado = !fora && pessoaNoSorteio(tipo, dia, nome);
+        const extra = fora ? ` ${st.tipo === 'folga' ? '🛌' : '🚫'} (${st.codigo})` : '';
+        htmlP += `<label class="skill-item item-sorteio${fora ? ' item-fora' : ''}" data-nome="${normalizarNome(nome)}">
+          <input type="checkbox" class="cb-sorteio-pessoa" data-idx="${i}" ${marcado ? 'checked' : ''} ${fora ? 'disabled' : ''}
+                 onchange="alterarPessoaSorteio(${i}, this.checked)">
+          ${formatarNomeAbreviado(nome)}${extra}</label>`;
+      });
+      document.getElementById('listaPessoasSorteio').innerHTML = htmlP ||
+        '<span style="font-size:10px;color:#94a3b8;">Nenhum colaborador cadastrado.</span>';
+
+      // Mesas / cards
+      const marcados = postosMarcados(tipo, dia);
+      const grupos = {};
+      postosSorteio(tipo).forEach(p => { (grupos[p.grupo] = grupos[p.grupo] || []).push(p); });
+      let htmlM = '';
+      Object.keys(grupos).forEach(g => {
+        htmlM += `<div class="grupo-sorteio-titulo">${g}</div><div class="skill-checkbox-grid">`;
+        grupos[g].forEach(p => {
+          htmlM += `<label class="skill-item item-sorteio"><input type="checkbox" class="cb-sorteio-posto" value="${p.id}"
+                     ${marcados.has(p.id) ? 'checked' : ''} onchange="alterarPostoSorteio('${p.id}', this.checked)"> ${p.label}</label>`;
+        });
+        htmlM += `</div>`;
+      });
+      document.getElementById('listaPostosSorteio').innerHTML = htmlM;
+
+      atualizarContadoresSorteio();
+      document.getElementById('modalSorteio').classList.add('active');
+    }
+
+    function atualizarContadoresSorteio() {
+      if (!modalSorteioAtual) return;
+      const cbP = [...document.querySelectorAll('.cb-sorteio-pessoa')];
+      const cbM = [...document.querySelectorAll('.cb-sorteio-posto')];
+      const { tipo, dia, nomes } = modalSorteioAtual;
+      const disponiveis = cbP.filter(c => !c.disabled).length;
+      let vagas = 0;
+      const apagados = new Set();
+      cbM.filter(c => c.checked).forEach(c => {
+        const campos = camposDoPosto(tipo, c.value);
+        vagas += campos.sortear.length;
+        campos.limpar.forEach(k => apagados.add(k));
+      });
+      // Quem já está em um posto que NÃO vai ser sorteado não entra de novo
+      const escalaDia = ((tipo === 'rec') ? window.escalaRecebimento : window.escalaDoubleCheck)[dia] || {};
+      const ocupados = new Set(Object.entries(escalaDia).filter(([k, n]) => n && !apagados.has(k)).map(([, n]) => n));
+      const selecionados = cbP.filter(c => c.checked).map(c => nomes[+c.dataset.idx]);
+      const jaEmPosto = selecionados.filter(n => ocupados.has(n)).length;
+      const pessoas = selecionados.length - jaEmPosto;
+      document.getElementById('contPessoasSorteio').textContent =
+        `${selecionados.length} de ${disponiveis} presentes selecionados` +
+        (jaEmPosto ? ` (${jaEmPosto} já em posto fora do sorteio)` : '');
+      document.getElementById('contPostosSorteio').textContent = `${cbM.filter(c => c.checked).length} marcados · ${vagas} vaga(s) para sortear`;
+      document.getElementById('avisoSorteio').textContent = pessoas < vagas
+        ? `⚠️ ${vagas - pessoas} vaga(s) vão ficar vazias: há menos pessoas selecionadas do que vagas.`
+        : '';
+    }
+
+    function alterarPessoaSorteio(idx, marcado) {
+      if (!modalSorteioAtual) return;
+      const { tipo, dia, nomes } = modalSorteioAtual;
+      const nome = nomes[idx];
+      const cfg = cfgSorteioEditavel(tipo, dia);
+      const fora = new Set(cfg.foraPessoas || []);
+      if (marcado) fora.delete(nome); else fora.add(nome);
+      cfg.foraPessoas = [...fora];
+      atualizarContadoresSorteio();
+      if (window.agendarAutoSave) window.agendarAutoSave();
+    }
+
+    function alterarPostoSorteio(id, marcado) {
+      if (!modalSorteioAtual) return;
+      const { tipo, dia } = modalSorteioAtual;
+      const atual = postosMarcados(tipo, dia);
+      if (marcado) atual.add(id); else atual.delete(id);
+      cfgSorteioEditavel(tipo, dia).postos = postosSorteio(tipo).map(p => p.id).filter(i => atual.has(i));
+      atualizarContadoresSorteio();
+      if (window.agendarAutoSave) window.agendarAutoSave();
+    }
+
+    // Marca/desmarca todos (se houver filtro de nome, só os que aparecem)
+    function marcarTodasPessoasSorteio(marcar) {
+      document.querySelectorAll('.cb-sorteio-pessoa').forEach(cb => {
+        if (cb.disabled || cb.closest('label').style.display === 'none' || cb.checked === marcar) return;
+        cb.checked = marcar;
+        alterarPessoaSorteio(+cb.dataset.idx, marcar);
+      });
+    }
+
+    function marcarTodosPostosSorteio(marcar) {
+      document.querySelectorAll('.cb-sorteio-posto').forEach(cb => {
+        if (cb.checked === marcar) return;
+        cb.checked = marcar;
+        alterarPostoSorteio(cb.value, marcar);
+      });
+    }
+
+    function voltarPadraoSorteio() {
+      if (!modalSorteioAtual) return;
+      const { tipo, dia } = modalSorteioAtual;
+      if (window.configSorteio && window.configSorteio[tipo]) delete window.configSorteio[tipo][dia];
+      if (window.agendarAutoSave) window.agendarAutoSave();
+      abrirConfigSorteio(tipo, dia);
+    }
+
+    function filtrarPessoasSorteio(texto) {
+      const t = normalizarNome(texto);
+      document.querySelectorAll('#listaPessoasSorteio .item-sorteio').forEach(l => {
+        l.style.display = (!t || l.dataset.nome.includes(t)) ? '' : 'none';
+      });
+    }
+
+    function aplicarSorteioTodosDias() {
+      if (!modalSorteioAtual) return;
+      const { tipo, dia } = modalSorteioAtual;
+      if (!confirm(`Copiar as pessoas e mesas marcadas em ${nomesDias[dia]} para TODOS os dias da semana?`)) return;
+      const base = JSON.stringify(cfgSorteio(tipo, dia));
+      diasSemana.forEach(d => { if (d !== dia) cfgSorteioEditavel(tipo, d); window.configSorteio[tipo][d] = JSON.parse(base); });
+      if (window.agendarAutoSave) window.agendarAutoSave();
+      alert('Configuração copiada para todos os dias.');
+    }
+
+    function sortearPeloModal() {
+      if (!modalSorteioAtual) return;
+      const { tipo, dia } = modalSorteioAtual;
+      fecharModais();
+      sortearDia(tipo, dia);
+    }
+
+    // Mostra no cabeçalho do dia quando o sorteio está personalizado
+    function htmlResumoSorteio(tipo, dia) {
+      if (!sorteioPersonalizado(tipo, dia)) return '';
+      const pessoas = window.colaboradores.filter(n => pessoaNoSorteio(tipo, dia, n) && disponivelNoDia(n, dia)).length;
+      return `<span class="day-stats badge-sorteio admin-only" title="Sorteio personalizado neste dia">🎯 sorteio: ${pessoas} pessoas · ${postosMarcados(tipo, dia).size} mesas/cards</span>`;
     }
 
     function validarDuplicidades() {
@@ -2341,7 +2644,7 @@
 
       const allSelects = containerAba.querySelectorAll('select.select-operator, select[data-funcao]');
       allSelects.forEach(s => {
-        s.classList.remove('duplicate-same-day', 'duplicate-yellow', 'duplicate-purple', 'duplicate-red', 'conflito-folga');
+        s.classList.remove('duplicate-same-day', 'duplicate-yellow', 'duplicate-purple', 'duplicate-red', 'conflito-folga', 'sem-skill');
         s.removeAttribute('title');
       });
 
@@ -2368,6 +2671,11 @@
               selectEl.classList.add('conflito-folga');
               selectEl.title = `${formatarNomeAbreviado(nome)} está ${st.tipo === 'folga' ? 'de FOLGA' : 'AUSENTE'} (${st.codigo}) neste dia segundo a planilha`;
               return;
+            }
+            if (funcao && !colaboradorAptoParaFuncao(nome, funcao)) {
+              selectEl.classList.add('sem-skill');
+              const lbl = (funcoesDisponiveis.find(f => f.id === funcao) || {}).label || funcao;
+              selectEl.title = `${formatarNomeAbreviado(nome)} não tem a competência "${lbl}" marcada em Skills`;
             }
             if (contadorPessoaDia[nome] > 1) {
               selectEl.classList.add('duplicate-same-day');
@@ -2613,6 +2921,7 @@
       });
 
       captureArea.querySelectorAll('button').forEach(b => b.remove());
+      captureArea.querySelectorAll('.badge-sorteio').forEach(b => b.remove());
       captureArea.querySelectorAll('.day-block').forEach(b => b.classList.remove('day-hidden'));
 
       const previewBox = document.getElementById('previewContainer');
@@ -2652,7 +2961,9 @@
     }
 
     function fecharModais() {
+      const estavaNoSorteio = document.getElementById('modalSorteio').classList.contains('active');
       document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
+      if (estavaNoSorteio) { modalSorteioAtual = null; window.renderEstruturas(); }
     }
 
     window.addEventListener('DOMContentLoaded', () => {
