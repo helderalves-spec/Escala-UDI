@@ -355,6 +355,7 @@
       <b style="color:#fde68a;">DSR, FO, AM = folga</b> ·
       <b style="color:#fca5a5;">outros códigos (F, FC, AL, FE, DV, DF, NC...) = ausente</b>.
       Quem está de folga ou ausente não entra no sorteio e aparece bloqueado (🚫) nas listas daquele dia.
+      Cada colaborador vai para a escala (AM ou PM) que tem o seu <b>Líder</b> da planilha; para mudar ou incluir líderes, use o ✏️ ao lado do nome do líder.
     </div>
   </div>
 
@@ -627,7 +628,7 @@
         if (link) window.linkPlanilha = link;
 
         const lideres = await carregarDoIndexedDB('lideresTurno');
-        if (lideres && typeof lideres === 'object') window.lideresTurno = { ...window.lideresTurno, ...lideres };
+        if (lideres && typeof lideres === 'object') window.lideresTurno = normalizarLideresTurno(lideres);
 
       } catch (err) {
         console.warn("Nenhum dado prévio encontrado no IndexedDB.", err);
@@ -727,38 +728,93 @@
     // Qualquer outro código (F, FC, AL, FE, DV, DF, NC, BH...) = AUSENTE
 
     // Coluna "Lider" -> Turno
-    // Nomes padrão dos líderes; podem ser alterados pelo Admin no lápis ✏️ das abas de turno
-    const LIDERES_PADRAO = { AM: 'MARCELO', PM: 'HELDER' };
+    // Cada turno pode ter UM OU MAIS líderes (o Admin altera no lápis ✏️ das abas de turno).
+    // Quem tem na coluna "Lider" da planilha um dos líderes do turno entra naquela escala.
+    const LIDERES_PADRAO = { AM: ['MARCELO'], PM: ['HELDER'] };
     const TURNOS = ['AM', 'PM'];
-    window.lideresTurno = { ...LIDERES_PADRAO };
+    window.lideresTurno = { AM: [...LIDERES_PADRAO.AM], PM: [...LIDERES_PADRAO.PM] };
+
+    // Aceita lista ou texto ("GILMAR, MARCELO" / "GILMAR / MARCELO") e devolve lista limpa
+    function listaDeLideres(v) {
+      const arr = Array.isArray(v) ? v : String(v || '').split(/[,;\/\n]+/);
+      const vistos = new Set();
+      return arr.map(n => String(n || '').trim().toUpperCase().replace(/\s+/g, ' '))
+        .filter(n => n && !vistos.has(normalizarNome(n)) && vistos.add(normalizarNome(n)));
+    }
+
+    // Garante o formato { AM: [...], PM: [...] } (também converte dados da versão anterior)
+    function normalizarLideresTurno(obj) {
+      const r = {};
+      TURNOS.forEach(t => {
+        const l = listaDeLideres(obj && obj[t]);
+        r[t] = l.length ? l : [...LIDERES_PADRAO[t]];
+      });
+      return r;
+    }
+
+    function textoLideres(turno) {
+      return listaDeLideres(window.lideresTurno[turno]).join(' / ');
+    }
 
     // Descobre o turno pelo nome do líder escrito na planilha
-    // (aceita o nome completo ou só o primeiro nome igual)
+    // (aceita o nome completo igual ou só o primeiro nome igual)
     function turnoDoLider(lider) {
       const l = normalizarNome(lider);
       if (!l) return null;
       for (const t of TURNOS) {
-        if (normalizarNome(window.lideresTurno[t]) === l) return t;
+        if (listaDeLideres(window.lideresTurno[t]).some(n => normalizarNome(n) === l)) return t;
       }
+      const primeiro = l.split(' ')[0];
       for (const t of TURNOS) {
-        const nomeLider = normalizarNome(window.lideresTurno[t]);
-        if (nomeLider && nomeLider.split(' ')[0] === l.split(' ')[0]) return t;
+        if (listaDeLideres(window.lideresTurno[t]).some(n => normalizarNome(n).split(' ')[0] === primeiro)) return t;
       }
       return null;
     }
 
+    // Conta quantas pessoas cada líder tem na planilha: { 'GILMAR': 40, 'HELDER': 12 }
+    function lideresNaPlanilha() {
+      const cont = {};
+      const p = window.planilhaEscala;
+      if (!p) return cont;
+      Object.values(p.pessoas).forEach(pe => {
+        if (pe.lider) cont[pe.lider] = (cont[pe.lider] || 0) + 1;
+      });
+      return cont;
+    }
+
     function editarLider(turno) {
       if (window.perfilAtual !== 'admin') return;
-      const atual = window.lideresTurno[turno] || '';
-      const novo = prompt(`Nome do líder da escala ${turno}:`, atual);
+      const naPlanilha = lideresNaPlanilha();
+      const dica = Object.keys(naPlanilha).length
+        ? '\n\nLíderes encontrados na planilha:\n' + Object.keys(naPlanilha).sort().map(l => `• ${l} (${naPlanilha[l]} pessoas)`).join('\n')
+        : '';
+      const novo = prompt(
+        `Líder(es) da escala ${turno}.\nPara mais de um líder, separe por vírgula (ex.: GILMAR, MARCELO).` + dica,
+        listaDeLideres(window.lideresTurno[turno]).join(', ')
+      );
       if (novo === null) return;
-      const nome = novo.trim().toUpperCase().replace(/\s+/g, ' ');
-      if (!nome) { alert('O nome do líder não pode ficar vazio.'); return; }
-      if (nome === atual) return;
-      window.lideresTurno[turno] = nome;
+      const lista = listaDeLideres(novo);
+      if (!lista.length) { alert('Informe pelo menos um líder.'); return; }
+
+      const anterior = window.lideresTurno[turno];
+      window.lideresTurno[turno] = lista;
+
+      if (window.planilhaEscala) {
+        const qtd = Object.values(window.planilhaEscala.pessoas).filter(pe => turnoDoLider(pe.lider) === turno).length;
+        if (!qtd && !confirm(`Nenhum colaborador da planilha tem o líder "${lista.join(' / ')}". Confirma mesmo assim?`)) {
+          window.lideresTurno[turno] = anterior;
+          return;
+        }
+      }
+
       atualizarBotoesTurno();
-      // Reaplica a planilha para incluir na escala certa quem é do novo líder
-      if (window.planilhaEscala) aplicarDadosPlanilha(window.planilhaEscala);
+      if (window.planilhaEscala) {
+        const r = aplicarDadosPlanilha(window.planilhaEscala, true);
+        alert(`Escala ${turno} (líder: ${lista.join(' / ')}):\n` +
+              `• ${r.adicionados} colaborador(es) incluído(s)\n` +
+              `• ${r.removidos} colaborador(es) retirado(s) (de outro líder ou fora da planilha)\n` +
+              `• ${r.renomeados} nome(s) acertado(s) para o formato da planilha`);
+      }
       if (window.agendarAutoSave) window.agendarAutoSave();
     }
 
@@ -777,7 +833,8 @@
         skillsColaboradores: {},
         escalaRecebimento: {},
         escalaDoubleCheck: {},
-        letrasOperadores: {}
+        letrasOperadores: {},
+        colaboradoresManuais: []
       };
     }
 
@@ -788,6 +845,7 @@
       });
       if (!estado.colaboradores) estado.colaboradores = [];
       if (!estado.skillsColaboradores) estado.skillsColaboradores = {};
+      if (!Array.isArray(estado.colaboradoresManuais)) estado.colaboradoresManuais = [];
       // Postos que deixaram de existir: Mesa 11/12 sem abastecedor/etiquetador
       // e Goleiro com só 2 pessoas (antes eram 4)
       const POSTOS_REMOVIDOS = ['m11_12_abastecedor', 'm11_12_etiquetador_1', 'm11_12_etiquetador_2',
@@ -804,7 +862,8 @@
         skillsColaboradores: window.skillsColaboradores,
         escalaRecebimento: window.escalaRecebimento,
         escalaDoubleCheck: window.escalaDoubleCheck,
-        letrasOperadores: window.letrasOperadores
+        letrasOperadores: window.letrasOperadores,
+        colaboradoresManuais: window.colaboradoresManuais
       };
     };
 
@@ -818,6 +877,7 @@
       window.escalaRecebimento = e.escalaRecebimento;
       window.escalaDoubleCheck = e.escalaDoubleCheck;
       window.letrasOperadores = e.letrasOperadores;
+      window.colaboradoresManuais = e.colaboradoresManuais;
     }
 
     function atualizarBotoesTurno() {
@@ -828,7 +888,7 @@
       document.getElementById('tituloTurno').textContent = window.turnoAtual;
       TURNOS.forEach(t => {
         const el = document.getElementById(`liderNome${t}`);
-        if (el) el.textContent = window.lideresTurno[t] || LIDERES_PADRAO[t];
+        if (el) el.textContent = textoLideres(t);
       });
     }
 
@@ -890,7 +950,7 @@
     // Remove a matrícula do final do nome (ex.: "ANA LIMA SPXBR5817" -> "ANA LIMA")
     function limparNomePlanilha(s) {
       const partes = String(s || '').trim().split(/\s+/);
-      while (partes.length > 1 && /^(SPXBR|AC)\d+$/i.test(partes[partes.length - 1])) partes.pop();
+      while (partes.length > 1 && /\d/.test(partes[partes.length - 1])) partes.pop();
       return partes.join(' ');
     }
 
@@ -958,31 +1018,132 @@
       return { datas, pessoas, atualizadoEm: new Date().toISOString() };
     }
 
-    function aplicarDadosPlanilha(dados) {
-      window.salvarEstadoTurnoAtual();
-      window.planilhaEscala = dados;
+    // Nome no formato da planilha: sem matrícula, sem acento, maiúsculo
+    function chaveNome(nome) {
+      return normalizarNome(limparNomePlanilha(nome));
+    }
 
-      // Inclui automaticamente na escala certa (AM/PM) quem ainda não está cadastrado
-      let adicionados = 0;
+    // Acha a pessoa da planilha que corresponde a um nome cadastrado.
+    // Aceita o nome igual ou, se só houver UMA pessoa possível, o nome mais curto/mais longo
+    // (ex.: "ANA CLAUDIA COSTA" = "ANA CLAUDIA COSTA ARAUJO").
+    function acharNaPlanilha(nome, conjuntoChaves, listaChaves) {
+      const k = chaveNome(nome);
+      if (!k) return null;
+      if (conjuntoChaves.has(k)) return k;
+      if (k.split(' ').length < 2) return null;
+      const candidatos = listaChaves.filter(c => c.startsWith(k + ' ') || k.startsWith(c + ' '));
+      return candidatos.length === 1 ? candidatos[0] : null;
+    }
+
+    /* Monta a lista de cada escala a partir da coluna "Lider" da planilha:
+       - fica/entra quem tem um dos líderes do turno;
+       - sai quem é de outro líder e quem não está mais na planilha
+         (e é retirado dos postos daquele turno);
+       - nomes cadastrados com outro formato (com matrícula, abreviado...) passam a usar
+         o nome da planilha, mantendo os postos e as skills;
+       - quem foi incluído à mão no "+ Add Nomes" e não está na planilha continua;
+       - se nenhum colaborador da planilha bate com os líderes de um turno,
+         aquele turno não é mexido (evita apagar tudo por um nome digitado errado). */
+    function sincronizarColaboradoresPorLider() {
+      const p = window.planilhaEscala;
+      const r = { adicionados: 0, removidos: 0, renomeados: 0 };
+      if (!p) return r;
+
+      const turnoPessoa = {};
+      const qtdTurno = {};
+      TURNOS.forEach(t => qtdTurno[t] = 0);
+      Object.keys(p.pessoas).forEach(nome => {
+        const k = chaveNome(nome);
+        if (!k || k in turnoPessoa) return;
+        const t = turnoDoLider(p.pessoas[nome].lider);
+        turnoPessoa[k] = t;
+        if (t) qtdTurno[t]++;
+      });
+      const listaChaves = Object.keys(turnoPessoa);
+      const conjuntoChaves = new Set(listaChaves);
+
       TURNOS.forEach(turno => {
         if (!window.dadosTurnos[turno]) window.dadosTurnos[turno] = estadoVazio();
         const est = window.dadosTurnos[turno];
         garantirDias(est);
-        const jaTem = new Set(est.colaboradores.map(normalizarNome));
-        Object.keys(dados.pessoas).forEach(nome => {
-          if (turnoDoLider(dados.pessoas[nome].lider) === turno && !jaTem.has(nome)) {
-            est.colaboradores.push(nome);
-            adicionados++;
+        if (!qtdTurno[turno]) return;
+
+        const manuais = new Set(est.colaboradoresManuais.map(normalizarNome));
+        const troca = new Map();   // nome antigo -> nome novo ('' = sai da escala)
+        const novaLista = [];
+        const presentes = new Set();
+
+        est.colaboradores.forEach(n => {
+          const k = acharNaPlanilha(n, conjuntoChaves, listaChaves);
+          if (k && turnoPessoa[k] === turno) {
+            if (k !== n) { troca.set(n, k); r.renomeados++; }
+            if (!presentes.has(k)) { presentes.add(k); novaLista.push(k); }
+          } else if (!k && manuais.has(normalizarNome(n))) {
+            novaLista.push(n); // incluído à mão e fora da planilha: continua
+          } else {
+            troca.set(n, '');
+            r.removidos++;
           }
         });
+
+        if (troca.size) {
+          ['escalaRecebimento', 'escalaDoubleCheck'].forEach(esc => {
+            diasSemana.forEach(dia => {
+              const d = est[esc][dia] || {};
+              Object.keys(d).forEach(key => {
+                if (!troca.has(d[key])) return;
+                const novo = troca.get(d[key]);
+                if (novo) d[key] = novo; else delete d[key];
+              });
+            });
+          });
+          troca.forEach((novo, antigo) => {
+            if (novo && est.skillsColaboradores[antigo] && !est.skillsColaboradores[novo]) {
+              est.skillsColaboradores[novo] = est.skillsColaboradores[antigo];
+            }
+            if (novo !== antigo) delete est.skillsColaboradores[antigo];
+          });
+          est.colaboradoresManuais = est.colaboradoresManuais.filter(n => !troca.has(n));
+        }
+
+        listaChaves.forEach(k => {
+          if (turnoPessoa[k] === turno && !presentes.has(k)) {
+            novaLista.push(k);
+            presentes.add(k);
+            r.adicionados++;
+          }
+        });
+        est.colaboradores = novaLista;
       });
+      return r;
+    }
+
+    // Roda a sincronização e, se algo mudou, atualiza a tela e salva
+    function sincronizarSeNecessario() {
+      if (!window.planilhaEscala) return;
+      window.salvarEstadoTurnoAtual();
+      const r = sincronizarColaboradoresPorLider();
+      if (!r.adicionados && !r.removidos && !r.renomeados) return;
+      carregarEstadoTurno(window.turnoAtual);
+      window.renderEstruturas();
+      if (abaAtual === 'dinamica') renderTabelaDinamica();
+      buscarColaborador();
+      if (window.agendarAutoSave) window.agendarAutoSave();
+    }
+
+    function aplicarDadosPlanilha(dados, retornarDetalhes) {
+      window.salvarEstadoTurnoAtual();
+      window.planilhaEscala = dados;
+
+      const r = sincronizarColaboradoresPorLider();
 
       carregarEstadoTurno(window.turnoAtual);
       atualizarStatusPlanilha();
       window.renderEstruturas();
       if (abaAtual === 'dinamica') renderTabelaDinamica();
+      buscarColaborador();
       if (window.agendarAutoSave) window.agendarAutoSave();
-      return adicionados;
+      return retornarDetalhes ? r : r.adicionados;
     }
 
     function atualizarStatusPlanilha(erro) {
@@ -1005,6 +1166,26 @@
       el.className = 'status-badge status-saved';
       const auto = p.fonte === 'auto' ? ' (automática)' : '';
       el.textContent = `🟢 Planilha${auto}: ${qtd} pessoas · ${fmtCurta(p.datas[0])} a ${fmtCurta(p.datas[p.datas.length - 1])} · atualizada ${hora}`;
+      // Última vez que o script da planilha conferiu (mesmo sem mudança)
+      const conferida = (p.fonte === 'auto') ? window.planilhaVerificadaEm : null;
+      if (typeof conferida === 'number') {
+        const minutos = Math.round((Date.now() - conferida) / 60000);
+        const horaConf = new Date(conferida).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+        if (minutos > LIMITE_SEM_CONFERIR_MIN) {
+          el.className = 'status-badge status-erro';
+          el.textContent = el.textContent.replace('🟢', '🔴') + ` · ⚠️ planilha sem conferir desde ${horaConf}`;
+          el.title = 'O script da planilha parou de enviar. No Google Planilhas, abra Extensões > Apps Script e rode "instalarAtualizacaoAutomatica".';
+        } else {
+          el.textContent += ` · conferida ${horaConf}`;
+        }
+      }
+      // Avisa sobre líderes da planilha que não estão em nenhuma escala
+      const cont = lideresNaPlanilha();
+      const semEscala = Object.keys(cont).filter(l => !turnoDoLider(l));
+      if (semEscala.length) {
+        el.textContent += ` · ⚠️ líder sem escala: ${semEscala.map(l => `${l} (${cont[l]})`).join(', ')}`;
+        el.title = 'Esses colaboradores não entram em nenhuma escala. Clique no ✏️ ao lado do nome do líder (AM ou PM) para incluir o líder.';
+      }
     }
 
     /* ---------- LINK DA PLANILHA ----------
@@ -1122,7 +1303,7 @@
     function statusColaborador(nome, dia) {
       const p = window.planilhaEscala;
       if (!p || !window.semanaInicio) return { tipo: 'sem_dado', codigo: '' };
-      const pessoa = p.pessoas[normalizarNome(nome)];
+      const pessoa = p.pessoas[chaveNome(nome)];
       if (!pessoa) return { tipo: 'sem_dado', codigo: '' };
       const iso = dataDoDia(dia);
       if (!(iso in pessoa.codigos)) return { tipo: 'sem_dado', codigo: '' };
@@ -1234,7 +1415,7 @@
         'turnos/PM': JSON.stringify(window.dadosTurnos.PM || estadoVazio()),
         'planilha': JSON.stringify(window.planilhaEscala || null),
         'linkPlanilha': window.linkPlanilha || '',
-        'lideres': JSON.stringify(window.lideresTurno || LIDERES_PADRAO)
+        'lideres': JSON.stringify(normalizarLideresTurno(window.lideresTurno))
       };
     }
 
@@ -1307,7 +1488,7 @@
             if (inp && document.activeElement !== inp) inp.value = remoto;
           } else if (k === 'lideres') {
             const l = JSON.parse(remoto);
-            if (l && typeof l === 'object') window.lideresTurno = { ...LIDERES_PADRAO, ...l };
+            if (l && typeof l === 'object') window.lideresTurno = normalizarLideresTurno(l);
           }
         } catch (e) {
           console.error('Dado inválido na nuvem em ' + k, e);
@@ -1327,6 +1508,7 @@
         if (window.agendarAutoSave) window.agendarAutoSave(); // atualiza a cópia local
       }
       processarPlanilhaAutomatica(val);
+      sincronizarSeNecessario();
       window.atualizarStatusNuvem();
       if (primeira) liberarFilaNuvem();
     }
@@ -1335,6 +1517,18 @@
        O script do Google Planilhas grava em "escalaMarceloHelder/planilhaCSV" o texto
        { csv, em } sempre que a planilha muda. Aqui o sistema lê e aplica as folgas.
        Assim a planilha pode continuar "Restrita".                                      */
+    // Se o script da planilha passar desse tempo sem conferir, o status fica vermelho
+    const LIMITE_SEM_CONFERIR_MIN = 30;
+    window.planilhaVerificadaEm = null;
+    let relogioStatusPlanilha = null;
+    function iniciarRelogioStatusPlanilha() {
+      if (relogioStatusPlanilha) return;
+      relogioStatusPlanilha = setInterval(() => {
+        const p = window.planilhaEscala;
+        if (p && p.fonte === 'auto') atualizarStatusPlanilha();
+      }, 60 * 1000);
+    }
+
     function processarPlanilhaAutomatica(val) {
       const pc = val && val.planilhaCSV;
       if (!pc || typeof pc.csv !== 'string' || !pc.csv.trim()) {
@@ -1342,9 +1536,15 @@
         return;
       }
       nuvem.temPlanilhaAuto = true;
+      if (typeof pc.verificadoEm === 'number') window.planilhaVerificadaEm = pc.verificadoEm;
+      iniciarRelogioStatusPlanilha();
       const quando = new Date(typeof pc.em === 'number' ? pc.em : Date.now()).toISOString();
       const atual = window.planilhaEscala;
-      if (atual && atual.fonte === 'auto' && atual.atualizadoEm === quando) return; // já aplicada
+      if (atual && atual.fonte === 'auto' && atual.atualizadoEm === quando) { // já aplicada
+        sincronizarSeNecessario(); // garante que cada escala só tem gente dos seus líderes
+        atualizarStatusPlanilha();
+        return;
+      }
       try {
         const dados = processarCSV(pc.csv);
         dados.atualizadoEm = quando;
@@ -2214,6 +2414,7 @@
       nomesProcessados.forEach(nome => {
         if (!window.colaboradores.includes(nome)) {
           window.colaboradores.push(nome);
+          window.colaboradoresManuais.push(nome);
           window.skillsColaboradores[nome] = [...funcoesMarcadas];
           adicionados++;
         }
@@ -2234,6 +2435,7 @@
       if (window.perfilAtual !== 'admin') return;
       if (confirm('Tem certeza que deseja apagar TODOS os colaboradores e zerar as escalas?')) {
         window.colaboradores = [];
+        window.colaboradoresManuais = [];
         diasSemana.forEach(dia => {
           window.escalaRecebimento[dia] = {};
           window.escalaDoubleCheck[dia] = {};
@@ -2248,6 +2450,7 @@
       if (window.perfilAtual !== 'admin') return;
       if (confirm(`Remover ${nome}?`)) {
         window.colaboradores = window.colaboradores.filter(c => c !== nome);
+        window.colaboradoresManuais = window.colaboradoresManuais.filter(c => c !== nome);
         delete window.skillsColaboradores[nome];
         window.renderEstruturas();
         if (window.agendarAutoSave) window.agendarAutoSave();
@@ -2365,7 +2568,7 @@
       captureArea.innerHTML = '';
 
       let htmlPrint = `<div style="display: flex; flex-direction: column; gap: 20px;">`;
-      htmlPrint += `<h2 style="text-align: center; color: #60a5fa; margin: 0 0 10px 0; font-size: 22px; font-weight: 900; text-transform: uppercase; letter-spacing: 1px;">ESCALA ${window.turnoAtual} (LÍDER: ${window.lideresTurno[window.turnoAtual] || ''}) - ${setor === 'rec' ? 'RECEBIMENTO GERAL' : 'DOUBLE CHECK'} - SEMANA ${fmtCurta(dataDoDia('segunda'))} A ${fmtCurta(dataDoDia('domingo'))}</h2>`;
+      htmlPrint += `<h2 style="text-align: center; color: #60a5fa; margin: 0 0 10px 0; font-size: 22px; font-weight: 900; text-transform: uppercase; letter-spacing: 1px;">ESCALA ${window.turnoAtual} (LÍDER: ${textoLideres(window.turnoAtual)}) - ${setor === 'rec' ? 'RECEBIMENTO GERAL' : 'DOUBLE CHECK'} - SEMANA ${fmtCurta(dataDoDia('segunda'))} A ${fmtCurta(dataDoDia('domingo'))}</h2>`;
 
       let diasParaImprimir = (modoPrint === 'dia_selecionado') ? [verDiaVal] : diasSemana;
 
