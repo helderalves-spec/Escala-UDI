@@ -3,23 +3,43 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sistema de Escalas Avançado Pro - Seg a Dom</title>
+  <title>Escala Fixa PM (Líder Marcos) - Seg a Sáb</title>
   
   <!-- Bibliotecas Externas -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
   <style>
+    /* ===== TEMA NEUTRO (claro, cinza + azul-acinzentado) ===== */
+    :root {
+      --bg: #f4f5f7;          /* fundo da página */
+      --surface: #ffffff;     /* painéis e cartões */
+      --surface-2: #f8f9fb;   /* cartões internos, campos */
+      --surface-3: #eef0f3;   /* cabeçalhos de tabela, chips */
+      --border: #dde1e6;
+      --border-strong: #c7cdd5;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --subtle: #9ca3af;
+      --accent: #2f4058;      /* azul-acinzentado (destaque único) */
+      --accent-hover: #3d5270;
+      --accent-soft: #e8edf3;
+      --ok-text: #2f6f53;   --ok-bg: #e9f3ee;   --ok-border: #bcd9ca;
+      --warn-text: #7f6220; --warn-bg: #faf3e3; --warn-border: #e6d5a8;
+      --err-text: #9b3636;  --err-bg: #f8e9e9;  --err-border: #e2bdbd;
+      --alt-text: #5f4a80;  --alt-bg: #f0ecf6;  --alt-border: #cfc3e0;
+    }
+
     *, *::before, *::after { box-sizing: border-box; }
-    body { font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; padding: 15px; background: #0d0f17; color: #f1f5f9; }
-    
+    body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; margin: 0; padding: 15px; background: var(--bg); color: var(--text); }
+
     .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px; }
-    .top-bar h1 { font-size: 18px; font-weight: 800; margin: 0; }
+    .top-bar h1 { font-size: 18px; font-weight: 700; margin: 0; color: var(--accent); letter-spacing: 0.2px; }
     .action-buttons { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-    
+
     /* BARRA DE PERFIL DE ACESSO */
     .profile-bar {
-      background: #181b29;
-      border: 1px solid #334155;
+      background: var(--surface);
+      border: 1px solid var(--border);
       padding: 8px 12px;
       border-radius: 8px;
       margin-bottom: 15px;
@@ -28,159 +48,115 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
     }
-    .profile-info { display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: bold; }
-    .badge-role {
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-    }
-    .role-admin { background: #059669; color: #ecfdf5; border: 1px solid #10b981; }
-    .role-viewer { background: #0284c7; color: #e0f2fe; border: 1px solid #38bdf8; }
+    .profile-info { display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 600; }
+    .badge-role { padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+    .role-admin { background: var(--ok-bg); color: var(--ok-text); border: 1px solid var(--ok-border); }
+    .role-viewer { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--border-strong); }
     .login-box { display: flex; gap: 6px; align-items: center; }
-    .login-input { background: #11131f; border: 1px solid #334155; color: white; padding: 4px 8px; border-radius: 4px; font-size: 11px; width: 120px; }
+    .login-input { background: var(--surface); border: 1px solid var(--border-strong); color: var(--text); padding: 4px 8px; border-radius: 4px; font-size: 11px; width: 120px; }
 
-    .btn { padding: 6px 10px; border-radius: 6px; font-weight: 700; font-size: 11px; cursor: pointer; border: 1px solid transparent; transition: all 0.2s; }
-    .btn-outline-blue { background: transparent; border-color: #3b82f6; color: #60a5fa; }
-    .btn-outline-purple { background: transparent; border-color: #a855f7; color: #c084fc; }
-    .btn-outline-yellow { background: transparent; border-color: #eab308; color: #fde047; }
-    .btn-outline-red { background: transparent; border-color: #ef4444; color: #f87171; }
-    .btn-purple-solid { background: #8b5cf6; color: white; border: none; }
-    .btn-blue-solid { background: #3b82f6; color: white; border: none; }
-    .btn-green-solid { background: #10b981; color: white; border: none; }
-    .btn-red-solid { background: #ef4444; color: white; border: none; }
-    .btn:hover { opacity: 0.85; }
+    .btn { padding: 6px 10px; border-radius: 6px; font-weight: 600; font-size: 11px; cursor: pointer; border: 1px solid transparent; transition: all 0.15s; }
+    .btn-outline-blue,
+    .btn-outline-purple,
+    .btn-outline-yellow { background: var(--surface); border-color: var(--border-strong); color: var(--accent); }
+    .btn-outline-red { background: var(--surface); border-color: var(--err-border); color: var(--err-text); }
+    .btn-purple-solid,
+    .btn-blue-solid,
+    .btn-green-solid { background: var(--accent); color: #fff; border: 1px solid var(--accent); }
+    .btn-red-solid { background: var(--err-text); color: #fff; border: 1px solid var(--err-text); }
+    .btn:hover { opacity: 1; filter: brightness(0.96); }
+    .btn-outline-blue:hover, .btn-outline-purple:hover, .btn-outline-yellow:hover { background: var(--accent-soft); }
+    .btn-blue-solid:hover, .btn-green-solid:hover, .btn-purple-solid:hover { background: var(--accent-hover); }
 
-    /* BADGE DE STATUS LOCAL (INDEXEDDB) */
-    .status-badge {
-      padding: 4px 10px;
-      border-radius: 12px;
-      font-size: 10px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      transition: all 0.3s ease;
-    }
-    .status-saved { background: #064e3b; color: #6ee7b7; border: 1px solid #10b981; }
-    .status-saving { background: #713f12; color: #fef08a; border: 1px solid #eab308; }
+    /* BADGE DE STATUS */
+    .status-badge { padding: 4px 10px; border-radius: 12px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; transition: all 0.3s ease; }
+    .status-saved { background: var(--ok-bg); color: var(--ok-text); border: 1px solid var(--ok-border); }
+    .status-saving { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
 
     /* NAVEGAÇÃO DE ABAS */
-    .tabs-nav { display: flex; gap: 10px; margin-bottom: 15px; border-bottom: 2px solid #262a40; padding-bottom: 8px; }
-    .tab-btn { background: #11131f; color: #94a3b8; border: 1px solid #262a40; padding: 8px 16px; border-radius: 6px; font-weight: 800; font-size: 12px; cursor: pointer; transition: all 0.2s; }
-    .tab-btn.active { background: #3b82f6; color: #ffffff; border-color: #60a5fa; box-shadow: 0 0 10px rgba(59, 130, 246, 0.4); }
+    .tabs-nav { display: flex; gap: 8px; margin-bottom: 15px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    .tab-btn { background: var(--surface); color: var(--muted); border: 1px solid var(--border); padding: 8px 16px; border-radius: 6px; font-weight: 700; font-size: 12px; cursor: pointer; transition: all 0.15s; }
+    .tab-btn:hover { color: var(--accent); border-color: var(--border-strong); }
+    .tab-btn.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
 
     /* CABEÇALHO FIXO */
     .sticky-header-panel {
-      position: sticky; top: 0; z-index: 1000; background: #181b29; border: 1px solid #3b82f6; border-radius: 10px; padding: 12px; margin-bottom: 20px; box-shadow: 0 8px 20px rgba(0,0,0,0.6); display: flex; flex-direction: column; gap: 10px;
+      position: sticky; top: 0; z-index: 1000; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(16, 24, 40, 0.08); display: flex; flex-direction: column; gap: 10px;
     }
     .panel-row { display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
-    
+
     .add-names-box { flex: 1.5; min-width: 320px; }
-    .add-names-box h3, .search-box h3 { font-size: 11px; font-weight: 800; text-transform: uppercase; margin: 0 0 5px 0; color: #60a5fa; }
+    .add-names-box h3, .search-box h3 { font-size: 11px; font-weight: 700; text-transform: uppercase; margin: 0 0 5px 0; color: var(--accent); letter-spacing: 0.3px; }
     .add-names-controls { display: flex; flex-direction: column; gap: 6px; }
-    .add-names-controls textarea { width: 100%; height: 38px; background: #11131f; border: 1px solid #334155; border-radius: 6px; padding: 6px; color: white; font-size: 10px; resize: none; font-family: inherit; }
-    
+    .add-names-controls textarea { width: 100%; height: 38px; background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 6px; padding: 6px; color: var(--text); font-size: 10px; resize: none; font-family: inherit; }
+
     .add-config-row { display: flex; gap: 6px; flex-wrap: wrap; }
 
     .search-box { flex: 1; min-width: 180px; display: flex; flex-direction: column; gap: 5px; }
-    .search-input { width: 100%; height: 38px; background: #11131f; border: 1px solid #334155; border-radius: 6px; padding: 6px 10px; color: #fde047; font-size: 11px; font-weight: bold; }
+    .search-input { width: 100%; height: 38px; background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 6px; padding: 6px 10px; color: var(--text); font-size: 11px; font-weight: 600; }
 
-    .unallocated-box { flex: 2.5; min-width: 320px; background: #11131f; border: 1px solid #262a40; border-radius: 8px; padding: 8px; }
+    .unallocated-box { flex: 2.5; min-width: 320px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
     .unallocated-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 6px; }
-    .unallocated-title { font-size: 11px; font-weight: 800; color: #38bdf8; text-transform: uppercase; }
-    .filter-select { background: #181b29; border: 1px solid #334155; border-radius: 4px; color: white; font-size: 10px; padding: 4px 6px; }
+    .unallocated-title { font-size: 11px; font-weight: 700; color: var(--accent); text-transform: uppercase; }
+    .filter-select { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 4px; color: var(--text); font-size: 10px; padding: 4px 6px; }
 
     .unallocated-chips-container { display: flex; flex-wrap: wrap; gap: 5px; max-height: 60px; overflow-y: auto; padding-right: 4px; }
-    .chip-user { background: #1e293b; border: 1px solid #334155; padding: 2px 6px; border-radius: 4px; font-size: 9.5px; font-weight: 600; display: flex; align-items: center; gap: 5px; color: #f1f5f9; }
-    .chip-user .remove-btn { color: #ef4444; cursor: pointer; font-weight: bold; font-size: 10px; }
+    .chip-user { background: var(--surface); border: 1px solid var(--border); padding: 2px 6px; border-radius: 4px; font-size: 9.5px; font-weight: 600; display: flex; align-items: center; gap: 5px; color: var(--text); }
+    .chip-user .remove-btn { color: var(--err-text); cursor: pointer; font-weight: bold; font-size: 10px; }
 
-    .ver-dia-selector { display: flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 800; color: #94a3b8; }
-    .ver-dia-select { background: #3b82f6; color: #ffffff; border: 1px solid #60a5fa; border-radius: 4px; font-weight: bold; font-size: 11px; padding: 4px 8px; cursor: pointer; outline: none; }
+    .ver-dia-selector { display: flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 700; color: var(--muted); }
+    .ver-dia-select { background: var(--surface); color: var(--accent); border: 1px solid var(--border-strong); border-radius: 4px; font-weight: 700; font-size: 11px; padding: 4px 8px; cursor: pointer; outline: none; }
 
     /* BLOCOS DOS DIAS */
-    .day-block { background: #181b29; border-radius: 10px; border: 1px solid #262a40; margin-bottom: 15px; overflow: hidden; }
+    .day-block { background: var(--surface); border-radius: 10px; border: 1px solid var(--border); margin-bottom: 15px; overflow: hidden; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04); }
     .day-block.day-hidden { display: none !important; }
-    .day-header { padding: 8px 14px; display: flex; justify-content: space-between; align-items: center; font-weight: 800; text-transform: uppercase; font-size: 12px; }
+    .day-header { padding: 8px 14px; display: flex; justify-content: space-between; align-items: center; font-weight: 700; text-transform: uppercase; font-size: 12px; color: #fff; background: var(--accent); letter-spacing: 0.3px; }
     .day-header-actions { display: flex; gap: 6px; }
-    .day-header.segunda { background: #334155; }
-    .day-header.terca { background: #8b5cf6; }
-    .day-header.quarta { background: #0284c7; }
-    .day-header.quinta { background: #059669; }
-    .day-header.sexta { background: #d97706; }
-    .day-header.sabado { background: #dc2626; }
-    .day-header.domingo { background: #475569; }
+    .day-header .btn-outline-blue, .day-header .btn-outline-purple, .day-header .btn-outline-yellow { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.35); color: #fff; }
+    .day-header .btn-outline-red { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.35); color: #fff; }
 
     .btn-sm { padding: 3px 8px; font-size: 10px; border-radius: 4px; }
 
-    /* LAYOUTS DAS MESAS LADO A LADO E EMPILHADAS */
+    /* LAYOUTS DAS MESAS */
     .mesas-row-container { display: flex; flex-direction: row; flex-wrap: wrap; gap: 12px; padding: 12px; align-items: flex-start; }
     .mesas-column-group { display: flex; flex-direction: column; gap: 12px; width: 280px; flex-shrink: 0; }
 
-    .mesa-layout-card { background: #11131f; border: 1px solid #262a40; border-radius: 8px; padding: 8px; width: 100%; }
-    .dc-pair-card { background: #11131f; border: 1px solid #262a40; border-radius: 8px; padding: 8px; width: 220px; display: flex; flex-direction: column; gap: 10px; flex-shrink: 0; }
-    .dc-single-mesa { background: #181b29; border: 1px solid #262a40; border-radius: 6px; padding: 6px; display: flex; flex-direction: column; gap: 4px; }
-    .dc-single-mesa.mesa-tratativa { border-color: #f59e0b; background: #1e1b18; }
-    .extra-card { background: #11131f; border: 1px solid #3b82f6; border-radius: 8px; padding: 8px; width: 220px; display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; }
-    .card-title { text-align: center; font-weight: 800; font-size: 10px; color: #94a3b8; margin-bottom: 6px; text-transform: uppercase; }
+    .mesa-layout-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px; width: 100%; }
+    .dc-pair-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px; width: 220px; display: flex; flex-direction: column; gap: 10px; flex-shrink: 0; }
+    .dc-single-mesa { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 6px; display: flex; flex-direction: column; gap: 4px; }
+    .dc-single-mesa.mesa-tratativa { border-color: var(--warn-border); background: var(--warn-bg); }
+    .extra-card { background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 8px; padding: 8px; width: 220px; display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; }
+    .card-title { text-align: center; font-weight: 700; font-size: 10px; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.3px; }
 
-    /* CARD CAPACIDADE GRANDE (40 PESSOAS: 10 COLUNAS x 4 LINHAS) */
-    .card-capacidade-large {
-      background: #11131f;
-      border: 1px solid #3b82f6;
-      border-radius: 8px;
-      padding: 8px;
-      width: 100%;
-      flex-shrink: 0;
-    }
-    .grid-10col {
-      display: grid;
-      grid-template-columns: repeat(10, 1fr);
-      gap: 6px;
-    }
-    .grid-col {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .slot-label-row {
-      display: flex;
-      align-items: center;
-      gap: 3px;
-    }
-    .select-letter {
-      background: #0d0f17;
-      color: #60a5fa;
-      border: 1px solid #334155;
-      border-radius: 3px;
-      font-size: 8px;
-      font-weight: bold;
-      padding: 1px 2px;
-      cursor: pointer;
-    }
+    .card-capacidade-large { background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 8px; padding: 8px; width: 100%; flex-shrink: 0; }
+    .grid-10col { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; }
+    .grid-col { display: flex; flex-direction: column; gap: 4px; }
+    .slot-label-row { display: flex; align-items: center; gap: 3px; }
+    .select-letter { background: var(--surface); color: var(--accent); border: 1px solid var(--border-strong); border-radius: 3px; font-size: 8px; font-weight: bold; padding: 1px 2px; cursor: pointer; }
 
-    /* MESAS DE VOLUMOSO (11 a 16): só bipador, pares empilhados */
     .goleiro-volumoso-col .extra-card { width: 100%; }
     .volumoso-stack { display: flex; flex-direction: column; gap: 6px; }
-    .volumoso-par { background: #181b29; border: 1px solid #262a40; border-radius: 6px; padding: 5px; }
-    .volumoso-par-title { text-align: center; font-size: 8.5px; font-weight: 800; color: #60a5fa; text-transform: uppercase; margin-bottom: 4px; }
+    .volumoso-par { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 5px; }
+    .volumoso-par-title { text-align: center; font-size: 8.5px; font-weight: 700; color: var(--accent); text-transform: uppercase; margin-bottom: 4px; }
 
     .mesa-cross-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-items: center; }
 
-    .slot { background: #181b29; border: 1px solid #334155; border-radius: 4px; padding: 3px; display: flex; flex-direction: column; gap: 2px; }
-    .slot label { font-size: 8px; font-weight: 800; color: #94a3b8; text-transform: uppercase; white-space: nowrap; }
-    .slot select { width: 100%; background: #0d0f17; color: #f1f5f9; border: 1px solid #262a40; padding: 4px 2px; border-radius: 3px; font-size: 9.5px; font-weight: 600; outline: none; transition: all 0.2s; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+    .slot { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 3px; display: flex; flex-direction: column; gap: 2px; }
+    .slot label { font-size: 8px; font-weight: 700; color: var(--muted); text-transform: uppercase; white-space: nowrap; }
+    .slot select { width: 100%; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); padding: 4px 2px; border-radius: 3px; font-size: 9.5px; font-weight: 600; outline: none; transition: all 0.15s; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+    .slot select:focus { border-color: var(--accent); }
 
     /* HIGHLIGHTS E REPETIÇÕES */
-    .slot select.duplicate-same-day { background-color: #064e3b !important; color: #6ee7b7 !important; border: 1px solid #10b981 !important; font-weight: 800; }
-    .slot select.duplicate-yellow { background-color: #713f12 !important; color: #fef08a !important; border: 1px solid #eab308 !important; font-weight: 800; }
-    .slot select.duplicate-purple { background-color: #581c87 !important; color: #e9d5ff !important; border: 1px solid #c084fc !important; font-weight: 800; }
-    .slot select.duplicate-red { background-color: #7f1d1d !important; color: #fca5a5 !important; border: 1px solid #ef4444 !important; font-weight: 800; }
-    .slot select.highlight-search { background-color: #0284c7 !important; color: #ffffff !important; border: 2px solid #38bdf8 !important; font-weight: 900; }
+    .slot select.duplicate-same-day { background-color: var(--ok-bg) !important; color: var(--ok-text) !important; border: 1px solid var(--ok-border) !important; font-weight: 700; }
+    .slot select.duplicate-yellow { background-color: var(--warn-bg) !important; color: var(--warn-text) !important; border: 1px solid var(--warn-border) !important; font-weight: 700; }
+    .slot select.duplicate-purple { background-color: var(--alt-bg) !important; color: var(--alt-text) !important; border: 1px solid var(--alt-border) !important; font-weight: 700; }
+    .slot select.duplicate-red { background-color: var(--err-bg) !important; color: var(--err-text) !important; border: 1px solid var(--err-border) !important; font-weight: 700; }
+    .slot select.highlight-search { background-color: var(--accent) !important; color: #ffffff !important; border: 2px solid var(--accent) !important; font-weight: 800; }
 
-    .pos-abastecedor { grid-column: 1 / span 2; border-color: #d97706; }
-    .pos-abastecedor label { color: #f59e0b; }
+    .pos-abastecedor { grid-column: 1 / span 2; border-color: var(--border-strong); background: var(--surface-3); }
+    .pos-abastecedor label { color: var(--accent); }
     .pos-left { grid-column: 1; display: flex; flex-direction: column; gap: 4px; }
     .pos-right { grid-column: 2; display: flex; flex-direction: column; gap: 4px; }
 
@@ -188,90 +164,102 @@
     .tab-content.active { display: block; }
 
     /* TABELA DINÂMICA */
-    .pivot-container { background: #181b29; border: 1px solid #262a40; border-radius: 10px; padding: 15px; overflow-x: auto; }
+    .pivot-container { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 15px; overflow-x: auto; }
     .pivot-header-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
     .pivot-table { width: 100%; border-collapse: collapse; font-size: 11px; text-align: center; }
-    .pivot-table th, .pivot-table td { padding: 8px 10px; border: 1px solid #262a40; }
-    .pivot-table th { background: #11131f; color: #38bdf8; font-weight: 800; text-transform: uppercase; }
-    .pivot-table tr:hover { background: #1e2438; }
-    .pivot-col-operator { text-align: left; font-weight: 800; color: #f1f5f9; background: #141724; }
-    .pivot-cell-val { font-weight: 700; color: #64748b; }
-    .pivot-cell-val.active-count { color: #38bdf8; font-size: 12px; }
-    .pivot-cell-val.high-count { color: #4ade80; font-size: 12px; font-weight: 900; }
-    .pivot-total-col { background: #1e293b; color: #fde047; font-weight: 800; }
+    .pivot-table th, .pivot-table td { padding: 8px 10px; border: 1px solid var(--border); }
+    .pivot-table th { background: var(--surface-3); color: var(--accent); font-weight: 700; text-transform: uppercase; }
+    .pivot-table tr:hover { background: var(--surface-2); }
+    .pivot-col-operator { text-align: left; font-weight: 700; color: var(--text); background: var(--surface-2); }
+    .pivot-cell-val { font-weight: 600; color: var(--subtle); }
+    .pivot-cell-val.active-count { color: var(--accent); font-size: 12px; }
+    .pivot-cell-val.high-count { color: var(--ok-text); font-size: 12px; font-weight: 800; }
+    .pivot-total-col { background: var(--surface-3); color: var(--text); font-weight: 800; }
 
     /* MODAIS */
-    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 2000; display: none; justify-content: center; align-items: center; }
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(17, 24, 39, 0.45); z-index: 2000; display: none; justify-content: center; align-items: center; }
     .modal-overlay.active { display: flex; }
-    .modal-card { background: #181b29; border: 1px solid #3b82f6; border-radius: 10px; width: 90%; max-width: 850px; max-height: 85vh; overflow-y: auto; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.8); }
-    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #334155; padding-bottom: 10px; }
-    .modal-header h2 { margin: 0; font-size: 16px; color: #60a5fa; }
-    .close-modal { cursor: pointer; color: #ef4444; font-weight: bold; font-size: 18px; }
+    .modal-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; width: 90%; max-width: 850px; max-height: 85vh; overflow-y: auto; padding: 20px; box-shadow: 0 12px 32px rgba(16, 24, 40, 0.18); }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .modal-header h2 { margin: 0; font-size: 16px; color: var(--accent); }
+    .close-modal { cursor: pointer; color: var(--muted); font-weight: bold; font-size: 18px; }
+    .close-modal:hover { color: var(--err-text); }
 
     table.custom-table { width: 100%; border-collapse: collapse; font-size: 11px; text-align: left; }
-    table.custom-table th, table.custom-table td { padding: 8px; border: 1px solid #334155; }
-    table.custom-table th { background: #11131f; color: #38bdf8; }
-    table.custom-table tr:nth-child(even) { background: #11131f; }
+    table.custom-table th, table.custom-table td { padding: 8px; border: 1px solid var(--border); }
+    table.custom-table th { background: var(--surface-3); color: var(--accent); }
+    table.custom-table tr:nth-child(even) { background: var(--surface-2); }
 
-    /* SKILLS & ESCALAS MODAL CSS */
+    /* SKILLS & ESCALAS MODAL */
     .skill-checkbox-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 5px; }
-    .skill-item { background: #11131f; border: 1px solid #334155; padding: 6px; border-radius: 4px; font-size: 10px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .skill-item { background: var(--surface-2); border: 1px solid var(--border); padding: 6px; border-radius: 4px; font-size: 10px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
 
     /* ÁREA OCULTA PARA CAPTURA DE IMAGEM */
-    #captureArea { position: absolute; left: -9999px; top: -9999px; background: #0d0f17; padding: 25px; border-radius: 10px; width: 1500px; color: #f1f5f9; }
+    #captureArea { position: absolute; left: -9999px; top: -9999px; background: #ffffff; padding: 25px; border-radius: 10px; width: 1500px; color: var(--text); }
     #captureArea .mesas-row-container { flex-wrap: wrap !important; }
-    .print-name-box { background: #0d0f17; border: 1px solid #262a40; color: #60a5fa; font-weight: 800; font-size: 11px; padding: 5px 8px; border-radius: 4px; min-height: 24px; display: flex; align-items: center; gap: 4px; }
-    .print-name-box.empty { color: #475569; font-weight: normal; }
+    .print-name-box { background: var(--surface); border: 1px solid var(--border); color: var(--text); font-weight: 700; font-size: 11px; padding: 5px 8px; border-radius: 4px; min-height: 24px; display: flex; align-items: center; gap: 4px; }
+    .print-name-box.empty { color: var(--subtle); font-weight: normal; }
 
-    #previewContainer img {
-      width: 100%;
-      height: auto;
-      display: block;
-      image-rendering: -webkit-optimize-contrast;
-      image-rendering: crisp-edges;
-    }
+    #previewContainer img { width: 100%; height: auto; display: block; image-rendering: -webkit-optimize-contrast; image-rendering: crisp-edges; }
 
-    /* ABAS DE TURNO (AM / PM) */
+    /* ABA DE TURNO */
     .turno-nav { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
-    .turno-btn { flex: 1; min-width: 200px; background: #11131f; color: #94a3b8; border: 2px solid #262a40; padding: 10px 16px; border-radius: 8px; font-weight: 900; font-size: 14px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; transition: all 0.2s; }
-    .turno-btn small { font-size: 10px; font-weight: 700; opacity: 0.85; }
-    .turno-btn.am.active { background: #b45309; border-color: #f59e0b; color: #fff; box-shadow: 0 0 12px rgba(245, 158, 11, 0.4); }
-    .edit-lider { cursor: pointer; margin-left: 4px; padding: 0 4px; border-radius: 4px; background: rgba(0,0,0,0.25); }
-    .edit-lider:hover { background: rgba(255,255,255,0.25); }
-    .turno-btn.pm.active { background: #4338ca; border-color: #818cf8; color: #fff; box-shadow: 0 0 12px rgba(129, 140, 248, 0.4); }
+    .turno-btn { flex: 1; min-width: 200px; background: var(--surface); color: var(--muted); border: 1px solid var(--border); padding: 10px 16px; border-radius: 8px; font-weight: 800; font-size: 14px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; transition: all 0.15s; }
+    .turno-btn small { font-size: 10px; font-weight: 600; opacity: 0.85; }
+    .turno-btn.am.active, .turno-btn.pm.active { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 2px 6px rgba(47, 64, 88, 0.25); cursor: default; }
+    .edit-lider { cursor: pointer; margin-left: 4px; padding: 0 4px; border-radius: 4px; background: rgba(255,255,255,0.15); }
+    .edit-lider:hover { background: rgba(255,255,255,0.3); }
 
     /* BARRA DA PLANILHA / SEMANA */
-    .planilha-bar { background: #181b29; border: 1px solid #334155; padding: 8px 12px; border-radius: 8px; margin-bottom: 15px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 700; }
+    .planilha-bar { background: var(--surface); border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; margin-bottom: 15px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 600; color: var(--text); }
     .planilha-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .semana-input { background: #11131f; border: 1px solid #334155; color: white; padding: 4px 6px; border-radius: 4px; font-size: 11px; color-scheme: dark; }
-    .link-input { background: #11131f; border: 1px solid #334155; color: white; padding: 4px 8px; border-radius: 4px; font-size: 11px; width: 260px; }
-    .status-erro { background: #450a0a; color: #fca5a5; border: 1px solid #ef4444; }
-    .status-neutro { background: #1e293b; color: #94a3b8; border: 1px solid #334155; }
-    .legenda-codigos { font-size: 10px; color: #94a3b8; font-weight: 600; width: 100%; }
+    .semana-input { background: var(--surface); border: 1px solid var(--border-strong); color: var(--text); padding: 4px 6px; border-radius: 4px; font-size: 11px; color-scheme: light; }
+    .link-input { background: var(--surface); border: 1px solid var(--border-strong); color: var(--text); padding: 4px 8px; border-radius: 4px; font-size: 11px; width: 260px; }
+    .status-erro { background: var(--err-bg); color: var(--err-text); border: 1px solid var(--err-border); }
+    .status-neutro { background: var(--surface-3); color: var(--muted); border: 1px solid var(--border); }
+    .legenda-codigos { font-size: 10px; color: var(--muted); font-weight: 500; width: 100%; }
 
     /* DATAS E CONTAGEM NO CABEÇALHO DO DIA */
-    .day-date { opacity: 0.85; font-weight: 700; margin-left: 4px; }
-    .day-stats { font-size: 10px; font-weight: 800; background: rgba(0,0,0,0.3); padding: 3px 10px; border-radius: 10px; text-transform: none; }
+    .day-date { opacity: 0.85; font-weight: 600; margin-left: 4px; }
+    .day-stats { font-size: 10px; font-weight: 700; background: rgba(255,255,255,0.14); padding: 3px 10px; border-radius: 10px; text-transform: none; }
 
     /* CHIPS DE FOLGA / AUSENTE */
-    .chip-user.chip-folga { background: #3b2f13; border-color: #a16207; color: #fde68a; }
-    .chip-user.chip-ausente { background: #2a1717; border-color: #7f1d1d; color: #fca5a5; }
-    .folgas-title { font-size: 11px; font-weight: 800; color: #fbbf24; text-transform: uppercase; margin: 8px 0 6px 0; display: block; }
+    .chip-user.chip-folga { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+    .chip-user.chip-ausente { background: var(--err-bg); border-color: var(--err-border); color: var(--err-text); }
+    .folgas-title { font-size: 11px; font-weight: 700; color: var(--warn-text); text-transform: uppercase; margin: 8px 0 6px 0; display: block; }
 
     /* OPERADOR ESCALADO EM DIA DE FOLGA / AUSÊNCIA */
-    .slot select.conflito-folga { background-color: #450a0a !important; color: #fecaca !important; border: 2px dashed #ef4444 !important; font-weight: 900; }
+    .slot select.conflito-folga { background-color: var(--err-bg) !important; color: var(--err-text) !important; border: 2px dashed var(--err-text) !important; font-weight: 800; }
 
     /* OPERADOR COLOCADO À MÃO EM POSTO SEM A COMPETÊNCIA */
-    .slot select.sem-skill { outline: 2px dashed #f97316; outline-offset: 1px; }
+    .slot select.sem-skill { outline: 2px dashed #b7791f; outline-offset: 1px; }
 
     /* JANELA DE CONFIGURAÇÃO DO SORTEIO */
-    .secao-sorteio { background: #11131f; border: 1px solid #262a40; border-radius: 8px; padding: 10px; margin-bottom: 10px; }
-    .secao-sorteio-topo { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; font-size: 12px; color: #60a5fa; }
-    .cont-sorteio { font-size: 10px; color: #94a3b8; font-weight: 700; margin-right: auto; }
+    .secao-sorteio { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-bottom: 10px; }
+    .secao-sorteio-topo { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; font-size: 12px; color: var(--accent); }
+    .cont-sorteio { font-size: 10px; color: var(--muted); font-weight: 600; margin-right: auto; }
     .lista-sorteio { max-height: 260px; overflow-y: auto; }
     .item-sorteio { user-select: none; }
     .item-sorteio.item-fora { opacity: 0.45; cursor: not-allowed; }
-    .grupo-sorteio-titulo { font-size: 10px; font-weight: 800; color: #94a3b8; text-transform: uppercase; margin: 8px 0 4px 0; }
+    .grupo-sorteio-titulo { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin: 8px 0 4px 0; }
+
+    /* CARD DE BACKUP / STANDBY */
+    .extra-card.backup-card { border-style: dashed; border-color: var(--border-strong); background: var(--surface); }
+    .extra-card.backup-card .card-title { color: var(--accent); }
+
+    /* TELA CHEIA POR DIA */
+    .day-header-right { display: flex; gap: 6px; align-items: center; }
+    .btn-tela-cheia { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.35); color: #fff; white-space: nowrap; }
+    .btn-tela-cheia:hover { background: rgba(255,255,255,0.22); }
+    .day-block.day-expanded { position: fixed; inset: 0; z-index: 1500; margin: 0; border: none; border-radius: 0; overflow: auto; background: var(--bg); display: block !important; }
+    .day-block.day-expanded .day-header { position: sticky; top: 0; z-index: 2; padding: 10px 20px; font-size: 15px; box-shadow: 0 2px 8px rgba(16, 24, 40, 0.15); }
+    /* o zoom é calculado em ajustarTelaCheia() para o dia inteiro caber na tela, sem rolagem */
+    .day-block.day-expanded .mesas-row-container { padding: 12px; gap: 10px; align-content: flex-start; }
+    .day-block.day-expanded .mesas-column-group { gap: 10px; width: auto; flex: 1 1 0; min-width: 230px; }
+    .day-block.day-expanded .extra-card,
+    .day-block.day-expanded .dc-pair-card { width: auto; flex: 1 1 0; min-width: 170px; }
+    .day-block.day-expanded .card-capacidade-large { flex: 1 1 100%; }
+    body.dia-expandido { overflow: hidden; }
 
     /* OCULTAR ELEMENTOS ADMIN QUANDO ESPECTADOR */
     body.is-viewer .admin-only { display: none !important; }
@@ -308,7 +296,7 @@
 
   <!-- TOP BAR -->
   <div class="top-bar">
-    <h1>Gerenciador de Escalas Pro (Segunda a Domingo) - <span id="tituloTurno">AM</span></h1>
+    <h1>Escala Fixa Semanal (Segunda a Sábado) - <span id="tituloTurno">PM</span></h1>
     <div class="action-buttons">
       <span id="storageStatus" class="status-badge status-saving">⏳ Conectando à nuvem...</span>
       <button class="btn btn-outline-yellow admin-only" onclick="abrirModalSkills()">🎯 Skills / Competências</button>
@@ -323,22 +311,21 @@
     <div class="profile-info">
       <span>Modo Atual:</span>
       <span id="roleBadge" class="badge-role role-viewer">👁️ Espectador</span>
-      <span id="roleDesc" style="color: #94a3b8; font-weight: normal;">(Apenas visualização)</span>
+      <span id="roleDesc" style="color: #6b7280; font-weight: normal;">(Apenas visualização)</span>
     </div>
     <div class="login-box">
       <div id="loginForm" style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
         <input type="password" id="adminPasswordInput" class="login-input" placeholder="Senha Admin" onkeydown="if(event.key==='Enter') entrarComoAdmin()">
         <button class="btn btn-blue-solid" id="btnEntrarAdmin" onclick="entrarComoAdmin()">Entrar como Admin</button>
       </div>
-      <span id="adminEmailLabel" style="font-size: 11px; color: #6ee7b7; font-weight: 700; display: none;"></span>
+      <span id="adminEmailLabel" style="font-size: 11px; color: #2f6f53; font-weight: 700; display: none;"></span>
       <button id="btnLogout" class="btn btn-outline-red" style="display: none;" onclick="sairParaEspectador()">Sair do Modo Admin</button>
     </div>
   </div>
 
-  <!-- ABAS DE TURNO: AM (LÍDER MARCELO) / PM (LÍDER HELDER) -->
+  <!-- ESCALA ÚNICA: PM (LÍDER MARCOS) -->
   <div class="turno-nav">
-    <button id="turnoBtnAM" class="turno-btn am active" onclick="trocarTurno('AM')">☀️ ESCALA AM <small>Líder: <span id="liderNomeAM">MARCELO</span><span class="edit-lider admin-only" title="Alterar nome do líder" onclick="event.stopPropagation(); editarLider('AM')">✏️</span></small></button>
-    <button id="turnoBtnPM" class="turno-btn pm" onclick="trocarTurno('PM')">🌙 ESCALA PM <small>Líder: <span id="liderNomePM">HELDER</span><span class="edit-lider admin-only" title="Alterar nome do líder" onclick="event.stopPropagation(); editarLider('PM')">✏️</span></small></button>
+    <button id="turnoBtnPM" class="turno-btn pm active">🌙 ESCALA PM <small>Líder: <span id="liderNomePM">MARCOS</span></small></button>
   </div>
 
   <!-- SEMANA + PLANILHA DE FOLGAS -->
@@ -347,9 +334,10 @@
       <span>📅 Semana:</span>
       <button class="btn btn-outline-blue btn-sm" onclick="mudarSemana(-1)">◀</button>
       <input type="date" id="semanaInput" class="semana-input" onchange="definirSemana(this.value)">
-      <span id="semanaLabel" style="color:#60a5fa;"></span>
+      <span id="semanaLabel" style="color:#2f4058;"></span>
       <button class="btn btn-outline-blue btn-sm" onclick="mudarSemana(1)">▶</button>
       <button class="btn btn-outline-blue btn-sm" onclick="definirSemana(null)">Semana atual</button>
+      <span style="font-size:11px; color:#6b7280;" title="A grade de Segunda a Sábado é a mesma toda semana. Trocar a semana só muda quem aparece de folga/ausente, conforme a planilha.">📌 Escala fixa: vale para todas as semanas · a semana escolhida só muda as folgas</span>
     </div>
     <div class="planilha-group">
       <span id="planilhaStatus" class="status-badge status-neutro">⚪ Planilha não conectada</span>
@@ -363,11 +351,11 @@
       </label>
     </div>
     <div class="legenda-codigos">
-      Legenda da planilha: <b style="color:#86efac;">em branco ou P = presença</b> ·
-      <b style="color:#fde68a;">DSR, FO, AM = folga</b> ·
-      <b style="color:#fca5a5;">outros códigos (F, FC, AL, FE, DV, DF, NC...) = ausente</b>.
+      Legenda da planilha: <b style="color:#2f6f53;">em branco ou P = presença</b> ·
+      <b style="color:#7f6220;">DSR, FO, AM = folga</b> ·
+      <b style="color:#9b3636;">outros códigos (F, FC, AL, FE, DV, DF, NC...) = ausente</b>.
       Quem está de folga ou ausente não entra no sorteio e aparece bloqueado (🚫) nas listas daquele dia.
-      Cada colaborador vai para a escala (AM ou PM) que tem o seu <b>Líder</b> da planilha; para mudar ou incluir líderes, use o ✏️ ao lado do nome do líder.
+      Entram nesta escala os colaboradores do turno PM da planilha (equipe que hoje está com o líder HELDER no sistema original).
     </div>
   </div>
 
@@ -393,7 +381,7 @@
           
           <!-- Seleção Rápida de Funções ao Cadastrar -->
           <div style="margin-top: 4px;">
-            <label style="font-size: 9px; color: #94a3b8; font-weight: bold;">Funções Habilitadas para esses Nomes:</label>
+            <label style="font-size: 9px; color: #6b7280; font-weight: bold;">Funções Habilitadas para esses Nomes:</label>
             <div id="quickFuncoesContainer" class="skill-checkbox-grid" style="max-height: 50px; overflow-y: auto;">
               <!-- Preenchido via JavaScript -->
             </div>
@@ -414,14 +402,13 @@
             <div class="ver-dia-selector">
               <label for="filtroVerDia">Ver Dia:</label>
               <select id="filtroVerDia" class="ver-dia-select" onchange="aoMudarFiltroEscala()">
-                <option value="todos">Todos os Dias (Seg-Dom)</option>
+                <option value="todos">Todos os Dias (Seg-Sáb)</option>
                 <option value="segunda">Segunda</option>
                 <option value="terca">Terça</option>
                 <option value="quarta">Quarta</option>
                 <option value="quinta">Quinta</option>
                 <option value="sexta">Sexta</option>
                 <option value="sabado">Sábado</option>
-                <option value="domingo">Domingo</option>
               </select>
             </div>
           </div>
@@ -448,11 +435,11 @@
     <div class="pivot-container">
       <div class="pivot-header-toolbar">
         <div>
-          <h2 style="margin:0; font-size: 15px; color:#60a5fa;">📊 Matriz de Distribuição Semanal por Operador</h2>
-          <p style="margin: 3px 0 0 0; font-size: 11px; color:#94a3b8;">Acompanhe a quantidade total de vezes que cada operador passou por determinada função no ciclo atual (Segunda a Domingo).</p>
+          <h2 style="margin:0; font-size: 15px; color:#2f4058;">📊 Matriz de Distribuição Semanal por Operador</h2>
+          <p style="margin: 3px 0 0 0; font-size: 11px; color:#6b7280;">Acompanhe a quantidade total de vezes que cada operador passou por determinada função no ciclo da escala fixa (Segunda a Sábado).</p>
         </div>
         <div>
-          <label style="font-size: 11px; color: #94a3b8; font-weight: bold;">Analisar Setor:</label>
+          <label style="font-size: 11px; color: #6b7280; font-weight: bold;">Analisar Setor:</label>
           <select id="pivotSetorSelect" class="filter-select" style="font-size: 11px; padding: 4px;" onchange="renderTabelaDinamica()">
             <option value="rec">Recebimento Geral</option>
             <option value="dc">Double Check</option>
@@ -470,7 +457,7 @@
         <h2>🎯 Matriz de Competências (Skills dos Operadores)</h2>
         <span class="close-modal" onclick="fecharModais()">✕</span>
       </div>
-      <p style="font-size: 11px; color: #94a3b8;">Marque as funções que cada operador está apto/treinado a realizar. O sorteio automático vai respeitar estas marcações.</p>
+      <p style="font-size: 11px; color: #6b7280;">Marque as funções que cada operador está apto/treinado a realizar. O sorteio automático vai respeitar estas marcações.</p>
       <div id="skillsListContainer"></div>
     </div>
   </div>
@@ -482,7 +469,7 @@
         <h2 id="modalSorteioTitulo">⚙️ Sorteio</h2>
         <span class="close-modal" onclick="fecharModais()">✕</span>
       </div>
-      <p style="font-size: 11px; color: #94a3b8; margin-top: 0;">
+      <p style="font-size: 11px; color: #6b7280; margin-top: 0;">
         Marque quem entra no sorteio e quais mesas/cards serão sorteados neste dia.
         Só os postos marcados são apagados e sorteados de novo; o que você preencheu à mão nos outros continua.
         Quem está de folga/ausente já fica de fora.
@@ -509,7 +496,7 @@
         <div id="listaPostosSorteio"></div>
       </div>
 
-      <div id="avisoSorteio" style="font-size: 11px; color: #fbbf24; font-weight: 700; min-height: 14px;"></div>
+      <div id="avisoSorteio" style="font-size: 11px; color: #7f6220; font-weight: 700; min-height: 14px;"></div>
 
       <div style="margin-top: 12px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -533,14 +520,14 @@
       </div>
       <div style="display: flex; gap: 15px; margin-bottom: 15px; flex-wrap: wrap;">
         <div>
-          <label style="font-size: 11px; color: #94a3b8; font-weight: bold;">Selecione o Intervalo a Imprimir:</label><br>
+          <label style="font-size: 11px; color: #6b7280; font-weight: bold;">Selecione o Intervalo a Imprimir:</label><br>
           <select id="printEscalaSelect" class="filter-select" style="font-size: 12px; padding: 5px;">
             <option value="dia_selecionado">Dia Selecionado (Filtro 'Ver Dia')</option>
-            <option value="todas">Semana Completa (Seg a Dom)</option>
+            <option value="todas">Semana Completa (Seg a Sáb)</option>
           </select>
         </div>
         <div>
-          <label style="font-size: 11px; color: #94a3b8; font-weight: bold;">Selecione o Setor:</label><br>
+          <label style="font-size: 11px; color: #6b7280; font-weight: bold;">Selecione o Setor:</label><br>
           <select id="printSetorSelect" class="filter-select" style="font-size: 12px; padding: 5px;">
             <option value="rec">Recebimento Geral</option>
             <option value="dc">Double Check</option>
@@ -551,8 +538,8 @@
         </div>
       </div>
 
-      <div id="previewContainer" style="text-align: center; min-height: 100px; border: 1px dashed #334155; padding: 10px; border-radius: 8px;">
-        <span style="font-size: 11px; color: #64748b;">Selecione as opções acima e clique em "Gerar Imagem HD"</span>
+      <div id="previewContainer" style="text-align: center; min-height: 100px; border: 1px dashed #dde1e6; padding: 10px; border-radius: 8px;">
+        <span style="font-size: 11px; color: #6b7280;">Selecione as opções acima e clique em "Gerar Imagem HD"</span>
       </div>
 
       <div style="margin-top: 15px; display: flex; justify-content: flex-end; gap: 10px;">
@@ -572,7 +559,7 @@
       });
     }
 
-    const DB_NAME = 'EscalasDB_SegSab';
+    const DB_NAME = 'EscalasDB_FixaPM_Marcos';
     const DB_VERSION = 1;
     const STORE_NAME = 'dados_escalas';
     let db = null;
@@ -634,7 +621,7 @@
         try {
           if (window.salvarEstadoTurnoAtual) window.salvarEstadoTurnoAtual();
           await salvarNoIndexedDB('dadosTurnos', window.dadosTurnos || {});
-          await salvarNoIndexedDB('turnoAtual', window.turnoAtual || 'AM');
+          await salvarNoIndexedDB('turnoAtual', 'PM');
           await salvarNoIndexedDB('planilhaEscala', window.planilhaEscala || null);
           await salvarNoIndexedDB('linkPlanilha', window.linkPlanilha || '');
           await salvarNoIndexedDB('lideresTurno', window.lideresTurno || null);
@@ -680,7 +667,7 @@
         }
 
         const turno = await carregarDoIndexedDB('turnoAtual');
-        if (turno === 'AM' || turno === 'PM') window.turnoAtual = turno;
+        window.turnoAtual = 'PM'; // só existe a escala PM
 
         const planilha = await carregarDoIndexedDB('planilhaEscala');
         if (planilha) window.planilhaEscala = planilha;
@@ -702,9 +689,9 @@
   </script>
 
   <script>
-    // FIXO: Segunda a Domingo
-    const diasSemana = ['segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado', 'domingo'];
-    const nomesDias = { segunda: 'Segunda', terca: 'Terça', quarta: 'Quarta', quinta: 'Quinta', sexta: 'Sexta', sabado: 'Sábado', domingo: 'Domingo' };
+    // ESCALA FIXA: Segunda a Sábado (a mesma grade vale para todas as semanas)
+    const diasSemana = ['segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado'];
+    const nomesDias = { segunda: 'Segunda', terca: 'Terça', quarta: 'Quarta', quinta: 'Quinta', sexta: 'Sexta', sabado: 'Sábado' };
 
     let abaAtual = 'recebimento';
     window.perfilAtual = 'espectador';
@@ -764,7 +751,9 @@
     const funcoesExtrasRec = [
       { id: 'gaioleiro', label: 'GOLEIRO', qtd: 2 },
       { id: 'handover', label: 'HANDOVER', qtd: 6 },
-      { id: 'volumosos', label: 'VOLUMOSOS', qtd: 6 }
+      { id: 'volumosos', label: 'VOLUMOSOS', qtd: 6 },
+      // Pessoas em standby: não entram no sorteio, não exigem skill nem contam repetição na semana
+      { id: 'backup', label: 'BACKUP / STANDBY', qtd: 4, rotulo: 'Backup', semFuncao: true }
     ];
 
     // DOUBLE CHECK: quantidade total de mesas (todas normais, sem mesa de tratativa)
@@ -794,8 +783,11 @@
     // Cada turno pode ter UM OU MAIS líderes (o Admin altera no lápis ✏️ das abas de turno).
     // Quem tem na coluna "Lider" da planilha um dos líderes do turno entra naquela escala.
     const LIDERES_PADRAO = { AM: ['MARCELO'], PM: ['HELDER'] };
-    const TURNOS = ['AM', 'PM'];
-    window.lideresTurno = { AM: [...LIDERES_PADRAO.AM], PM: [...LIDERES_PADRAO.PM] };
+    // ESTA CÓPIA: só a escala PM
+    const TURNOS = ['PM'];
+    window.lideresTurno = { PM: [...LIDERES_PADRAO.PM] };
+    // Nome mostrado na tela e na imagem; a equipe continua vindo da planilha pelo líder do PM no sistema original
+    const LIDER_EXIBIDO = { PM: 'MARCOS' };
 
     // Aceita lista ou texto ("GILMAR, MARCELO" / "GILMAR / MARCELO") e devolve lista limpa
     function listaDeLideres(v) {
@@ -816,6 +808,7 @@
     }
 
     function textoLideres(turno) {
+      if (LIDER_EXIBIDO[turno]) return LIDER_EXIBIDO[turno];
       return listaDeLideres(window.lideresTurno[turno]).join(' / ');
     }
 
@@ -847,6 +840,8 @@
 
     function editarLider(turno) {
       if (window.perfilAtual !== 'admin') return;
+      alert('Nesta escala o líder exibido é MARCOS e a equipe vem do turno PM da planilha (sistema original).');
+      return;
       const naPlanilha = lideresNaPlanilha();
       const dica = Object.keys(naPlanilha).length
         ? '\n\nLíderes encontrados na planilha:\n' + Object.keys(naPlanilha).sort().map(l => `• ${l} (${naPlanilha[l]} pessoas)`).join('\n')
@@ -884,7 +879,7 @@
     // Atualiza as folgas automaticamente a cada 2 minutos (se houver link)
     const INTERVALO_ATUALIZACAO_MS = 2 * 60 * 1000;
 
-    window.turnoAtual = 'AM';
+    window.turnoAtual = 'PM';
     window.dadosTurnos = {};
     window.planilhaEscala = null;
     window.linkPlanilha = '';
@@ -905,13 +900,14 @@
     function garantirDias(estado) {
       ['escalaRecebimento', 'escalaDoubleCheck', 'letrasOperadores'].forEach(k => {
         if (!estado[k]) estado[k] = {};
+        delete estado[k].domingo; // escala fixa não tem domingo
         diasSemana.forEach(dia => { if (!estado[k][dia]) estado[k][dia] = {}; });
       });
       if (!estado.colaboradores) estado.colaboradores = [];
       if (!estado.skillsColaboradores) estado.skillsColaboradores = {};
       if (!Array.isArray(estado.colaboradoresManuais)) estado.colaboradoresManuais = [];
       if (!estado.configSorteio || typeof estado.configSorteio !== 'object') estado.configSorteio = {};
-      ['rec', 'dc'].forEach(t => { if (!estado.configSorteio[t]) estado.configSorteio[t] = {}; });
+      ['rec', 'dc'].forEach(t => { if (!estado.configSorteio[t]) estado.configSorteio[t] = {}; delete estado.configSorteio[t].domingo; });
       // Postos que deixaram de existir: Mesa 11/12 sem abastecedor/etiquetador
       // e Goleiro com só 2 pessoas (antes eram 4)
       const POSTOS_REMOVIDOS = ['m11_12_abastecedor', 'm11_12_etiquetador_1', 'm11_12_etiquetador_2',
@@ -961,7 +957,7 @@
     }
 
     function trocarTurno(turno) {
-      if (turno === window.turnoAtual) return;
+      if (turno !== 'PM' || turno === window.turnoAtual) return;
       window.salvarEstadoTurnoAtual();
       window.turnoAtual = turno;
       carregarEstadoTurno(turno);
@@ -996,7 +992,7 @@
       window.semanaInicio = isoDe(segundaDaSemana(base));
       document.getElementById('semanaInput').value = window.semanaInicio;
       document.getElementById('semanaLabel').textContent =
-        `${fmtCurta(dataDoDia('segunda'))} a ${fmtCurta(dataDoDia('domingo'))}`;
+        `${fmtCurta(dataDoDia('segunda'))} a ${fmtCurta(dataDoDia('sabado'))}`;
       window.renderEstruturas();
       if (abaAtual === 'dinamica') renderTabelaDinamica();
       buscarColaborador();
@@ -1254,7 +1250,7 @@
       }
       // Avisa sobre líderes da planilha que não estão em nenhuma escala
       const cont = lideresNaPlanilha();
-      const semEscala = Object.keys(cont).filter(l => !turnoDoLider(l));
+      const semEscala = []; // nesta cópia só existe a escala PM: os demais líderes ficam de fora de propósito
       if (semEscala.length) {
         el.textContent += ` · ⚠️ líder sem escala: ${semEscala.map(l => `${l} (${cont[l]})`).join(', ')}`;
         el.title = 'Esses colaboradores não entram em nenhuma escala. Clique no ✏️ ao lado do nome do líder (AM ou PM) para incluir o líder.';
@@ -1345,6 +1341,9 @@
 
     function salvarLinkPlanilha() {
       if (window.perfilAtual !== 'admin') return;
+      alert('Nesta escala fixa a planilha de folgas vem do sistema original (escala-udi). Para trocar o link, faça isso lá; aqui ele é atualizado sozinho.');
+      document.getElementById('linkPlanilhaInput').value = window.linkPlanilha || '';
+      return;
       window.linkPlanilha = document.getElementById('linkPlanilhaInput').value.trim();
       if (window.agendarAutoSave) window.agendarAutoSave();
       if (window.linkPlanilha) {
@@ -1361,7 +1360,7 @@
       leitor.onload = () => {
         try {
           const add = aplicarDadosPlanilha(processarCSV(leitor.result));
-          alert(`Planilha importada! ${add} colaborador(es) novo(s) incluído(s) nas escalas AM/PM.`);
+          alert(`Planilha importada! ${add} colaborador(es) novo(s) incluído(s) na escala PM.`);
         } catch (e) {
           atualizarStatusPlanilha(e.message);
           alert('Não foi possível ler o arquivo: ' + e.message);
@@ -1413,7 +1412,7 @@
       conectarNuvem();
     };
 
-    carregarEstadoTurno('AM');
+    carregarEstadoTurno('PM');
     window.semanaInicio = isoDe(segundaDaSemana(new Date()));
 
     let timerPlanilha = null;
@@ -1431,8 +1430,14 @@
        - Só quem entra como Admin (senha SENHA_ADMIN) consegue alterar pela tela.
        - Cada computador guarda uma cópia local (IndexedDB) para abrir rápido
          e continuar funcionando se a internet cair.                      */
-    const CAMINHO_NUVEM = 'escalaMarceloHelder';
-    const PARTES_NUVEM = ['turnos/AM', 'turnos/PM', 'planilha', 'linkPlanilha', 'lideres'];
+    // Sistema original: daqui vêm planilha de folgas, link, líderes e (na primeira vez) a escala base.
+    // ESTA CÓPIA NUNCA GRAVA NESSE CAMINHO.
+    const CAMINHO_ORIGEM = 'escalaMarceloHelder';
+    const CHAVES_ORIGEM = ['planilha', 'linkPlanilha', 'lideres', 'planilhaCSV'];
+    // Escala fixa desta cópia (nó próprio, separado da escala do original)
+    // (mesmo nó da 1ª versão Seg–Sáb, para manter a escala PM já editada; esta versão só grava "turnos/PM")
+    const CAMINHO_NUVEM = 'escalaMarceloHelder/escalaFixaSegSab';
+    const PARTES_NUVEM = ['turnos/PM'];
 
     const nuvem = {
       iniciada: false,
@@ -1443,7 +1448,11 @@
       ultimo: {},            // último conteúdo conhecido de cada parte na nuvem
       salvando: false,
       fila: [],              // ações esperando o primeiro carregamento da nuvem
-      ultimaAlteracao: null
+      ultimaAlteracao: null,
+      recebeuProprio: false, // já chegou a escala fixa (nó próprio)
+      origem: {},            // último valor de cada chave do sistema original
+      origemRecebidas: new Set(),
+      origemTurnos: undefined // escala do original (só para semear a primeira vez)
     };
     window.ehAdminNuvem = false;
     window.emailAdmin = '';
@@ -1483,12 +1492,9 @@
     // Conteúdo local no mesmo formato gravado na nuvem (texto JSON por parte)
     function partesLocais() {
       if (window.salvarEstadoTurnoAtual) window.salvarEstadoTurnoAtual();
+      // Só a escala é desta cópia; planilha, link e líderes são do sistema original
       return {
-        'turnos/AM': JSON.stringify(window.dadosTurnos.AM || estadoVazio()),
-        'turnos/PM': JSON.stringify(window.dadosTurnos.PM || estadoVazio()),
-        'planilha': JSON.stringify(window.planilhaEscala || null),
-        'linkPlanilha': window.linkPlanilha || '',
-        'lideres': JSON.stringify(normalizarLideresTurno(window.lideresTurno))
+        'turnos/PM': JSON.stringify(window.dadosTurnos.PM || estadoVazio())
       };
     }
 
@@ -1515,7 +1521,7 @@
           Object.keys(mudancas).forEach(k => { if (k !== 'meta') delete nuvem.ultimo[k]; });
           if (String(err && (err.code || err.message)).toUpperCase().includes('PERMISSION')) {
             atualizarStatus('🔴 Sem permissão para salvar na nuvem', 'status-erro');
-            alert('O Firebase recusou a gravação. No console do Firebase, em Realtime Database > Regras, libere a gravação em "escalaMarceloHelder".');
+            alert('O Firebase recusou a gravação. No console do Firebase, em Realtime Database > Regras, libere a gravação em "' + CAMINHO_NUVEM + '".');
           } else {
             atualizarStatus('🔴 Erro ao salvar na nuvem (salvo neste computador)', 'status-erro');
           }
@@ -1523,19 +1529,16 @@
       return true;
     };
 
-    // Recebe a escala da nuvem (primeira carga e cada alteração feita por outro admin)
+    // Recebe a ESCALA FIXA desta cópia (primeira carga e cada alteração feita por outro admin)
     function aplicarDadosNuvem(val) {
       nuvem.ultimaAlteracao = val && val.meta ? val.meta : null;
+      const primeira = !nuvem.recebeuProprio;
+      nuvem.recebeuProprio = true;
 
       if (!val || !val.turnos) {
         nuvem.vazia = true;
-        const primeira = !nuvem.recebeuPrimeiro;
-        nuvem.recebeuPrimeiro = true;
         window.atualizarStatusNuvem();
-        if (primeira) liberarFilaNuvem();
-        processarPlanilhaAutomatica(val);
-        // Nuvem vazia: o primeiro admin que entrar envia a escala deste computador
-        window.salvarNaNuvem();
+        if (primeira) verificarPrimeiraCarga();
         return;
       }
       nuvem.vazia = false;
@@ -1549,41 +1552,103 @@
         if (remoto === locais[k]) return;
         mudou = true;
         try {
-          if (k.startsWith('turnos/')) {
-            const estado = JSON.parse(remoto);
-            garantirDias(estado);
-            window.dadosTurnos[k.split('/')[1]] = estado;
-          } else if (k === 'planilha') {
-            window.planilhaEscala = JSON.parse(remoto);
-          } else if (k === 'linkPlanilha') {
-            window.linkPlanilha = remoto;
-            const inp = document.getElementById('linkPlanilhaInput');
-            if (inp && document.activeElement !== inp) inp.value = remoto;
-          } else if (k === 'lideres') {
-            const l = JSON.parse(remoto);
-            if (l && typeof l === 'object') window.lideresTurno = normalizarLideresTurno(l);
-          }
+          const estado = JSON.parse(remoto);
+          garantirDias(estado);
+          window.dadosTurnos[k.split('/')[1]] = estado;
         } catch (e) {
           console.error('Dado inválido na nuvem em ' + k, e);
         }
       });
 
-      const primeira = !nuvem.recebeuPrimeiro;
-      nuvem.recebeuPrimeiro = true;
-
       if (mudou) {
         carregarEstadoTurno(window.turnoAtual);
         atualizarBotoesTurno();
-        atualizarStatusPlanilha();
         window.renderEstruturas();
         if (abaAtual === 'dinamica') renderTabelaDinamica();
         buscarColaborador();
         if (window.agendarAutoSave) window.agendarAutoSave(); // atualiza a cópia local
       }
-      processarPlanilhaAutomatica(val);
+      if (nuvem.recebeuPrimeiro) sincronizarSeNecessario();
+      window.atualizarStatusNuvem();
+      if (primeira) verificarPrimeiraCarga();
+    }
+
+    // Recebe do SISTEMA ORIGINAL: planilha de folgas, link da planilha, líderes e planilha automática
+    function aplicarDadosOrigem(k) {
+      const remoto = nuvem.origem[k];
+      try {
+        if (k === 'planilhaCSV') {
+          processarPlanilhaAutomatica({ planilhaCSV: remoto });
+        } else if (k === 'planilha') {
+          // A planilha automática (planilhaCSV) tem prioridade quando existe
+          if (typeof remoto === 'string' && !nuvem.temPlanilhaAuto) {
+            const p = JSON.parse(remoto);
+            if (p && remoto !== JSON.stringify(window.planilhaEscala || null)) aplicarDadosPlanilha(p);
+          }
+        } else if (k === 'linkPlanilha') {
+          window.linkPlanilha = typeof remoto === 'string' ? remoto : '';
+          const inp = document.getElementById('linkPlanilhaInput');
+          if (inp && document.activeElement !== inp) inp.value = window.linkPlanilha;
+        } else if (k === 'lideres') {
+          if (typeof remoto === 'string') {
+            const l = JSON.parse(remoto);
+            if (l && typeof l === 'object') {
+              window.lideresTurno = normalizarLideresTurno(l);
+              atualizarBotoesTurno();
+              if (nuvem.recebeuPrimeiro) sincronizarSeNecessario();
+            }
+          }
+        }
+      } catch (e) {
+        console.error('Dado inválido no sistema original em ' + k, e);
+      }
+      if (!nuvem.origemRecebidas.has(k)) {
+        nuvem.origemRecebidas.add(k);
+        verificarPrimeiraCarga();
+      }
+    }
+
+    // Copia a escala atual do sistema original (sem o domingo) como ponto de partida da escala fixa
+    function semearDaOrigem() {
+      const t = nuvem.origemTurnos;
+      if (!t) return false;
+      let ok = false;
+      TURNOS.forEach(turno => {
+        if (typeof t[turno] !== 'string') return;
+        try {
+          const estado = JSON.parse(t[turno]);
+          garantirDias(estado);
+          window.dadosTurnos[turno] = estado;
+          ok = true;
+        } catch (e) {
+          console.error('Escala do original inválida em ' + turno, e);
+        }
+      });
+      if (ok) {
+        carregarEstadoTurno(window.turnoAtual);
+        window.renderEstruturas();
+        if (abaAtual === 'dinamica') renderTabelaDinamica();
+        buscarColaborador();
+      }
+      return ok;
+    }
+
+    // Libera o sistema quando já chegaram a escala fixa E os dados do original
+    function verificarPrimeiraCarga() {
+      if (nuvem.recebeuPrimeiro) return;
+      if (!nuvem.recebeuProprio) return;
+      if (nuvem.origemRecebidas.size < CHAVES_ORIGEM.length || nuvem.origemTurnos === undefined) return;
+
+      if (nuvem.vazia) {
+        // Primeira vez da escala fixa: começa a partir da escala do original
+        // (colaboradores, skills, sorteio e a grade atual, sem o domingo)
+        semearDaOrigem();
+      }
+      nuvem.recebeuPrimeiro = true;
       sincronizarSeNecessario();
       window.atualizarStatusNuvem();
-      if (primeira) liberarFilaNuvem();
+      liberarFilaNuvem();
+      if (nuvem.vazia) window.salvarNaNuvem(); // o primeiro admin grava a escala fixa inicial
     }
 
     /* ---------- PLANILHA AUTOMÁTICA (enviada pelo script da própria planilha) ----------
@@ -1653,10 +1718,24 @@
         window.atualizarStatusNuvem();
       });
 
-      onValue(ref(db, CAMINHO_NUVEM),
-        snap => aplicarDadosNuvem(snap.val()),
-        err => marcarNuvemIndisponivel('Sem permissão de leitura: ' + (err && err.message))
-      );
+      const semLeitura = err => marcarNuvemIndisponivel('Sem permissão de leitura: ' + (err && err.message));
+
+      // Escala fixa desta cópia (leitura e gravação)
+      onValue(ref(db, CAMINHO_NUVEM), snap => aplicarDadosNuvem(snap.val()), semLeitura);
+
+      // Sistema original (só leitura): planilha, link, líderes e planilha automática
+      CHAVES_ORIGEM.forEach(k => {
+        onValue(ref(db, CAMINHO_ORIGEM + '/' + k), snap => {
+          nuvem.origem[k] = snap.val();
+          aplicarDadosOrigem(k);
+        }, semLeitura);
+      });
+
+      // Escala do original: lida uma vez, só para servir de ponto de partida
+      window.fb.get(ref(db, CAMINHO_ORIGEM + '/turnos'))
+        .then(snap => { nuvem.origemTurnos = snap.val() || null; })
+        .catch(() => { nuvem.origemTurnos = null; })
+        .then(() => verificarPrimeiraCarga());
 
       window.atualizarStatusNuvem();
     }
@@ -1782,6 +1861,71 @@
       }
     }
 
+    /* ---------- TELA CHEIA DE UM DIA ---------- */
+    window.diaExpandido = null;
+
+    function reaplicarTelaCheia() {
+      if (window.diaExpandido && !document.getElementById(window.diaExpandido)) window.diaExpandido = null;
+      document.querySelectorAll('.day-block').forEach(b => {
+        if (b.closest('#captureArea')) return;
+        const ativo = b.id === window.diaExpandido;
+        b.classList.toggle('day-expanded', ativo);
+        const btn = b.querySelector('.btn-tela-cheia');
+        if (btn) btn.textContent = ativo ? '✕ Sair da tela cheia' : '⛶ Tela cheia';
+      });
+      document.body.classList.toggle('dia-expandido', !!window.diaExpandido);
+      requestAnimationFrame(ajustarTelaCheia);
+    }
+
+    // Escolhe o maior zoom em que o dia inteiro (mesas, extras e CAPACIDADE TOTAL 4x10)
+    // cabe na tela sem rolagem — serve para projetar em TV (ex.: 43" em 1920x1080 ou 4K)
+    function ajustarTelaCheia() {
+      const bloco = window.diaExpandido && document.getElementById(window.diaExpandido);
+      document.querySelectorAll('.mesas-row-container').forEach(c => {
+        if (!bloco || !bloco.contains(c)) c.style.zoom = '';
+      });
+      if (!bloco) return;
+      const cont = bloco.querySelector('.mesas-row-container');
+      if (!cont) return;
+      const cabe = () => bloco.scrollHeight <= bloco.clientHeight + 1 && bloco.scrollWidth <= bloco.clientWidth + 1;
+      let menor = 0.3, maior = 4;
+      cont.style.zoom = menor;
+      if (!cabe()) return; // tela pequena demais: fica no mínimo, com rolagem
+      for (let i = 0; i < 16; i++) {
+        const meio = (menor + maior) / 2;
+        cont.style.zoom = meio;
+        if (cabe()) menor = meio; else maior = meio;
+      }
+      cont.style.zoom = menor;
+    }
+    window.addEventListener('resize', () => { if (window.diaExpandido) requestAnimationFrame(ajustarTelaCheia); });
+
+    function alternarTelaCheia(id) {
+      if (window.diaExpandido === id) { sairTelaCheia(); return; }
+      window.diaExpandido = id;
+      reaplicarTelaCheia();
+      const bloco = document.getElementById(id);
+      if (bloco) bloco.scrollTop = 0;
+      // Também esconde as barras do navegador, quando ele permite
+      const raiz = document.documentElement;
+      if (!document.fullscreenElement && raiz.requestFullscreen) raiz.requestFullscreen().catch(() => {});
+    }
+
+    function sairTelaCheia() {
+      window.diaExpandido = null;
+      reaplicarTelaCheia();
+      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+    }
+
+    // Esc (ou sair da tela cheia do navegador) fecha o dia expandido
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement && window.diaExpandido) { window.diaExpandido = null; reaplicarTelaCheia(); }
+      else if (window.diaExpandido) setTimeout(ajustarTelaCheia, 150);
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && window.diaExpandido && !document.querySelector('.modal-overlay.active')) sairTelaCheia();
+    });
+
     window.renderEstruturas = function() {
       renderRecebimento();
       renderDoubleCheck();
@@ -1899,14 +2043,14 @@
             const keySlot = ext.id === 'gaioleiro' ? `extra_gaioleiro_${i}` : `extra_${ext.id}_${i}`;
             slotsExtraHtml += `
               <div class="slot">
-                <label>Operador ${i}</label>
-                <select data-funcao="${ext.id}" id="rec_${dia}_${keySlot}" onchange="salvarSelecao('rec', '${dia}', '${keySlot}', this.value)">
+                <label>${ext.rotulo || 'Operador'} ${i}</label>
+                <select data-funcao="${ext.semFuncao ? '' : ext.id}" id="rec_${dia}_${keySlot}" onchange="salvarSelecao('rec', '${dia}', '${keySlot}', this.value)">
                   ${optionsHtml}
                 </select>
               </div>
             `;
           }
-          const cardExtraHtml = `<div class="extra-card"><div class="card-title">${ext.label} (${ext.qtd})</div>${slotsExtraHtml}</div>`;
+          const cardExtraHtml = `<div class="extra-card${ext.id === 'backup' ? ' backup-card' : ''}"><div class="card-title">${ext.id === 'backup' ? '🔄 ' : ''}${ext.label} (${ext.qtd})</div>${slotsExtraHtml}</div>`;
           if (ext.id === 'gaioleiro') {
             contentHtml += `<div class="mesas-column-group goleiro-volumoso-col">${cardExtraHtml}${cardVolumosoHtml}</div>`;
           } else {
@@ -1960,10 +2104,13 @@
             <div class="day-header ${dia}">
               <span>RECEBIMENTO GERAL ${window.turnoAtual} - ${nomesDias[dia].toUpperCase()} <span class="day-date">${fmtCurta(dataDoDia(dia))}</span></span>
               ${htmlResumoDia(dia)}${htmlResumoSorteio('rec', dia)}
-              <div class="day-header-actions admin-only">
-                <button class="btn btn-outline-yellow btn-sm" onclick="abrirConfigSorteio('rec', '${dia}')">⚙️ Sorteio</button>
-                <button class="btn btn-outline-purple btn-sm" onclick="sortearDia('rec', '${dia}')">🎲 Sortear Dia</button>
-                <button class="btn btn-outline-red btn-sm" onclick="resetarDia('rec', '${dia}')">🧹 Resetar</button>
+              <div class="day-header-right">
+                <div class="day-header-actions admin-only">
+                  <button class="btn btn-outline-yellow btn-sm" onclick="abrirConfigSorteio('rec', '${dia}')">⚙️ Sorteio</button>
+                  <button class="btn btn-outline-purple btn-sm" onclick="sortearDia('rec', '${dia}')">🎲 Sortear Dia</button>
+                  <button class="btn btn-outline-red btn-sm" onclick="resetarDia('rec', '${dia}')">🧹 Resetar</button>
+                </div>
+                <button class="btn btn-sm btn-tela-cheia" onclick="alternarTelaCheia('block_rec_${dia}')" title="Mostrar só este dia ocupando a tela inteira (Esc para sair)">⛶ Tela cheia</button>
               </div>
             </div>
             <div class="mesas-row-container">${contentHtml}</div>
@@ -1972,6 +2119,7 @@
       });
 
       container.innerHTML = htmlFinal;
+      reaplicarTelaCheia();
 
       diasSemana.forEach(dia => {
         Object.keys(window.escalaRecebimento[dia] || {}).forEach(key => {
@@ -2034,10 +2182,13 @@
             <div class="day-header ${dia}">
               <span>DOUBLE CHECK ${window.turnoAtual} - ${nomesDias[dia].toUpperCase()} <span class="day-date">${fmtCurta(dataDoDia(dia))}</span></span>
               ${htmlResumoDia(dia)}${htmlResumoSorteio('dc', dia)}
-              <div class="day-header-actions admin-only">
-                <button class="btn btn-outline-yellow btn-sm" onclick="abrirConfigSorteio('dc', '${dia}')">⚙️ Sorteio</button>
-                <button class="btn btn-outline-purple btn-sm" onclick="sortearDia('dc', '${dia}')">🎲 Sortear Dia</button>
-                <button class="btn btn-outline-red btn-sm" onclick="resetarDia('dc', '${dia}')">🧹 Resetar</button>
+              <div class="day-header-right">
+                <div class="day-header-actions admin-only">
+                  <button class="btn btn-outline-yellow btn-sm" onclick="abrirConfigSorteio('dc', '${dia}')">⚙️ Sorteio</button>
+                  <button class="btn btn-outline-purple btn-sm" onclick="sortearDia('dc', '${dia}')">🎲 Sortear Dia</button>
+                  <button class="btn btn-outline-red btn-sm" onclick="resetarDia('dc', '${dia}')">🧹 Resetar</button>
+                </div>
+                <button class="btn btn-sm btn-tela-cheia" onclick="alternarTelaCheia('block_dc_${dia}')" title="Mostrar só este dia ocupando a tela inteira (Esc para sair)">⛶ Tela cheia</button>
               </div>
             </div>
             <div class="mesas-row-container">${contentHtml}</div>
@@ -2046,6 +2197,7 @@
       });
 
       container.innerHTML = htmlFinal;
+      reaplicarTelaCheia();
 
       diasSemana.forEach(dia => {
         Object.keys(window.escalaDoubleCheck[dia] || {}).forEach(key => {
@@ -2178,11 +2330,11 @@
         tableHtml += `<td class="pivot-total-col">${totalOperador}</td></tr>`;
       });
 
-      tableHtml += `</tbody><tfoot><tr style="background: #11131f; font-weight:800;"><td style="text-align:left; color:#fde047;">TOTAL GERAL</td>`;
+      tableHtml += `</tbody><tfoot><tr style="background: #eef0f3; font-weight:800;"><td style="text-align:left; color:#1f2937;">TOTAL GERAL</td>`;
       funcoesSetor.forEach(f => {
-        tableHtml += `<td style="color:#fde047;">${totPorFuncao[f.id]}</td>`;
+        tableHtml += `<td style="color:#1f2937;">${totPorFuncao[f.id]}</td>`;
       });
-      tableHtml += `<td style="color:#4ade80; font-size:13px;">${grandTotal}</td></tr></tfoot></table>`;
+      tableHtml += `<td style="color:#2f6f53; font-size:13px;">${grandTotal}</td></tr></tfoot></table>`;
 
       document.getElementById('pivotTableWrapper').innerHTML = tableHtml;
     }
@@ -2204,7 +2356,7 @@
       if (window.perfilAtual !== 'admin') return;
       const setor = (abaAtual === 'recebimento') ? 'Recebimento Geral' : 'Double Check';
       
-      if (confirm(`Tem certeza que deseja LIMPAR TODOS OS DIAS (Seg a Dom) do ${setor}?`)) {
+      if (confirm(`Tem certeza que deseja LIMPAR TODOS OS DIAS (Seg a Sáb) do ${setor}?`)) {
         diasSemana.forEach(dia => {
           if (abaAtual === 'recebimento') {
             window.escalaRecebimento[dia] = {};
@@ -2510,7 +2662,7 @@
           ${formatarNomeAbreviado(nome)}${extra}</label>`;
       });
       document.getElementById('listaPessoasSorteio').innerHTML = htmlP ||
-        '<span style="font-size:10px;color:#94a3b8;">Nenhum colaborador cadastrado.</span>';
+        '<span style="font-size:10px;color:#6b7280;">Nenhum colaborador cadastrado.</span>';
 
       // Mesas / cards
       const marcados = postosMarcados(tipo, dia);
@@ -2796,12 +2948,12 @@
       const listEl = document.getElementById('listaNaoEscalados');
 
       if (todosColaboradores.length === 0) {
-        listEl.innerHTML = '<span style="font-size: 9px; color: #94a3b8; font-weight: 700;">Nenhum colaborador cadastrado.</span>';
+        listEl.innerHTML = '<span style="font-size: 9px; color: #6b7280; font-weight: 700;">Nenhum colaborador cadastrado.</span>';
         return;
       }
 
       if (naoEscalados.length === 0) {
-        listEl.innerHTML = '<span style="font-size: 9px; color: #6ee7b7; font-weight: 700;">🎉 Todos os colaboradores foram escalados!</span>';
+        listEl.innerHTML = '<span style="font-size: 9px; color: #2f6f53; font-weight: 700;">🎉 Todos os colaboradores foram escalados!</span>';
         return;
       }
 
@@ -2827,12 +2979,12 @@
 
       if (!window.planilhaEscala) {
         titulo.innerText = '🛌 FOLGA / AUSENTES';
-        lista.innerHTML = '<span style="font-size: 9px; color: #94a3b8; font-weight: 700;">Conecte a planilha para ver as folgas.</span>';
+        lista.innerHTML = '<span style="font-size: 9px; color: #6b7280; font-weight: 700;">Conecte a planilha para ver as folgas.</span>';
         return;
       }
       if (verDiaVal === 'todos') {
         titulo.innerText = '🛌 FOLGA / AUSENTES';
-        lista.innerHTML = '<span style="font-size: 9px; color: #94a3b8; font-weight: 700;">Escolha um dia em "Ver Dia" para ver quem está de folga.</span>';
+        lista.innerHTML = '<span style="font-size: 9px; color: #6b7280; font-weight: 700;">Escolha um dia em "Ver Dia" para ver quem está de folga.</span>';
         return;
       }
 
@@ -2845,7 +2997,7 @@
 
       titulo.innerText = `🛌 FOLGA / AUSENTES EM ${nomesDias[verDiaVal].toUpperCase()} ${fmtCurta(dataDoDia(verDiaVal))} (${fora.length})`;
       if (!fora.length) {
-        lista.innerHTML = '<span style="font-size: 9px; color: #6ee7b7; font-weight: 700;">Ninguém de folga neste dia.</span>';
+        lista.innerHTML = '<span style="font-size: 9px; color: #2f6f53; font-weight: 700;">Ninguém de folga neste dia.</span>';
         return;
       }
       lista.innerHTML = fora.map(({ nome, st }) => `
@@ -2858,7 +3010,7 @@
     function abrirModalPrint() {
       document.getElementById('printSetorSelect').value = abaAtual === 'recebimento' ? 'rec' : 'dc';
       document.getElementById('downloadImageBtn').style.display = 'none';
-      document.getElementById('previewContainer').innerHTML = '<span style="font-size: 11px; color: #64748b;">Selecione as opções acima e clique em "Gerar Imagem HD"</span>';
+      document.getElementById('previewContainer').innerHTML = '<span style="font-size: 11px; color: #6b7280;">Selecione as opções acima e clique em "Gerar Imagem HD"</span>';
       document.getElementById('modalPrint').classList.add('active');
     }
 
@@ -2876,7 +3028,7 @@
       captureArea.innerHTML = '';
 
       let htmlPrint = `<div style="display: flex; flex-direction: column; gap: 20px;">`;
-      htmlPrint += `<h2 style="text-align: center; color: #60a5fa; margin: 0 0 10px 0; font-size: 22px; font-weight: 900; text-transform: uppercase; letter-spacing: 1px;">ESCALA ${window.turnoAtual} (LÍDER: ${textoLideres(window.turnoAtual)}) - ${setor === 'rec' ? 'RECEBIMENTO GERAL' : 'DOUBLE CHECK'} - SEMANA ${fmtCurta(dataDoDia('segunda'))} A ${fmtCurta(dataDoDia('domingo'))}</h2>`;
+      htmlPrint += `<h2 style="text-align: center; color: #2f4058; margin: 0 0 10px 0; font-size: 22px; font-weight: 900; text-transform: uppercase; letter-spacing: 1px;">ESCALA ${window.turnoAtual} (LÍDER: ${textoLideres(window.turnoAtual)}) - ${setor === 'rec' ? 'RECEBIMENTO GERAL' : 'DOUBLE CHECK'} - ESCALA FIXA · FOLGAS DA SEMANA ${fmtCurta(dataDoDia('segunda'))} A ${fmtCurta(dataDoDia('sabado'))}</h2>`;
 
       let diasParaImprimir = (modoPrint === 'dia_selecionado') ? [verDiaVal] : diasSemana;
 
@@ -2922,14 +3074,15 @@
 
       captureArea.querySelectorAll('button').forEach(b => b.remove());
       captureArea.querySelectorAll('.badge-sorteio').forEach(b => b.remove());
-      captureArea.querySelectorAll('.day-block').forEach(b => b.classList.remove('day-hidden'));
+      captureArea.querySelectorAll('.day-block').forEach(b => b.classList.remove('day-hidden', 'day-expanded'));
+      captureArea.querySelectorAll('.mesas-row-container').forEach(c => { c.style.zoom = ''; });
 
       const previewBox = document.getElementById('previewContainer');
-      previewBox.innerHTML = '<span style="font-size: 11px; color: #38bdf8; font-weight: bold;">⚡ Processando e gerando imagem Ultra HD (Aguarde alguns segundos)...</span>';
+      previewBox.innerHTML = '<span style="font-size: 11px; color: #2f4058; font-weight: bold;">⚡ Processando e gerando imagem Ultra HD (Aguarde alguns segundos)...</span>';
 
       setTimeout(() => {
         html2canvas(captureArea, {
-          backgroundColor: '#0d0f17',
+          backgroundColor: '#ffffff',
           scale: 4,
           useCORS: true,
           logging: false,
@@ -2947,7 +3100,7 @@
           img.src = canvas.toDataURL('image/png', 1.0);
           img.style.maxWidth = '100%';
           img.style.borderRadius = '8px';
-          img.style.border = '1px solid #334155';
+          img.style.border = '1px solid #dde1e6';
           previewBox.appendChild(img);
 
           const nomeArquivo = `Escala_${window.turnoAtual}_${setor.toUpperCase()}_${window.semanaInicio}.png`;
