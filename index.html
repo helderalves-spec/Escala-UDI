@@ -1457,7 +1457,19 @@
 
     /* ---------- STATUS DE CADA PESSOA NO DIA ---------- */
     // tipo: 'presente' | 'folga' | 'ausente' | 'sem_dado'
+    // Memória do status: só recalcula quando a planilha ou a semana mudam
+    const memoStatus = { planilha: null, semana: null, mapa: new Map() };
     function statusColaborador(nome, dia) {
+      const p = window.planilhaEscala;
+      if (memoStatus.planilha !== p || memoStatus.semana !== window.semanaInicio) {
+        memoStatus.planilha = p; memoStatus.semana = window.semanaInicio; memoStatus.mapa.clear();
+      }
+      const ch = nome + '|' + dia;
+      let r = memoStatus.mapa.get(ch);
+      if (!r) { r = calcularStatusColaborador(nome, dia); memoStatus.mapa.set(ch, r); }
+      return r;
+    }
+    function calcularStatusColaborador(nome, dia) {
       const p = window.planilhaEscala;
       if (!p || !window.semanaInicio) return { tipo: 'sem_dado', codigo: '' };
       const pessoa = p.pessoas[chaveNome(nome)];
@@ -1869,7 +1881,16 @@
       }
     }
 
+    // Vários pedidos de redesenho no mesmo instante (nuvem + planilha + e-mails) viram um só
+    let renderPendente = false;
     window.renderEstruturas = function() {
+      if (renderPendente) return;
+      renderPendente = true;
+      requestAnimationFrame(() => { if (renderPendente) window.renderAgora(); });
+    };
+
+    window.renderAgora = function() {
+      renderPendente = false;
       renderRecebimento();
       renderDoubleCheck();
       aplicarFiltroExibicaoDias();
@@ -1878,6 +1899,7 @@
       renderQuickFuncoes();
       aplicarPermissoesPerfil();
       aplicarTelaCheia();
+      buscarColaborador();
     };
 
     /* ---------- TELA CHEIA DE UM DIA ----------
@@ -1932,11 +1954,15 @@
     // escaladosNoDia: nomes já escalados em outro posto do mesmo dia (não aparecem na lista)
     // valorAtual: nome escolhido neste próprio campo (sempre aparece)
     // extras: { aceitaEmail, ateEmail } (usado só nos campos de Bipador/Etiquetador)
-    function buildOptionsHTML(dia, escaladosNoDia, valorAtual, extras) {
+    // apenasAtual = true: monta só a opção escolhida (lista leve, para a tela abrir rápido)
+    function buildOptionsHTML(dia, escaladosNoDia, valorAtual, extras, apenasAtual) {
       let disponiveis = '';
       let bloqueados = '';
-      for (let i = 0; i < window.colaboradores.length; i++) {
-        const nomeCompleto = window.colaboradores[i];
+      const lista = apenasAtual
+        ? (valorAtual && window.colaboradores.includes(valorAtual) ? [valorAtual] : [])
+        : window.colaboradores;
+      for (let i = 0; i < lista.length; i++) {
+        const nomeCompleto = lista[i];
         const ehAtual = (nomeCompleto === valorAtual);
         if (escaladosNoDia && escaladosNoDia.has(nomeCompleto) && !ehAtual) continue;
         const sel = ehAtual ? ' selected' : '';
@@ -1949,32 +1975,60 @@
           disponiveis += `<option value="${nomeCompleto}"${sel}>${nomeAbreviado}</option>`;
         }
       }
-      let especiais = `<option value="${DIARISTA}"${valorAtual === DIARISTA ? ' selected' : ''}>👷 DIARISTA</option>`;
+      let especiais = (!apenasAtual || valorAtual === DIARISTA)
+        ? `<option value="${DIARISTA}"${valorAtual === DIARISTA ? ' selected' : ''}>👷 DIARISTA</option>` : '';
       if (extras && extras.aceitaEmail) {
         if (ehEmail(valorAtual)) {
           especiais += `<option value="${valorAtual}" selected>✉️ ${valorAtual}${extras.ateEmail ? ' · até ' + extras.ateEmail : ''}</option>`;
         }
-        especiais += `<option value="${OPC_EMAIL}">✉️ ${ehEmail(valorAtual) ? 'Trocar' : 'Colocar'} e-mail (some em 12h)</option>`;
+        if (!apenasAtual) especiais += `<option value="${OPC_EMAIL}">✉️ ${ehEmail(valorAtual) ? 'Trocar' : 'Colocar'} e-mail (some em 12h)</option>`;
       }
       return '<option value="">- Selecione -</option>' + especiais + disponiveis + bloqueados;
     }
 
     // REGRA: operador já escalado no dia não aparece de novo nas listas dos outros postos
     // daquele dia (vale por setor: Recebimento e Double Check separados)
-    function filtrarOpcoesDoDia(tipo, dia) {
+    // Monta as opções de UM campo (leve = só o escolhido; completo = lista inteira do dia)
+    function opcoesDoCampo(tipo, dia, key, funcao, completo, escalados) {
       const dados = ((tipo === 'rec') ? window.escalaRecebimento : window.escalaDoubleCheck)[dia] || {};
-      const escalados = new Set(Object.values(dados).filter(n => n && n.trim() !== ''));
+      const valorAtual = dados[key] || '';
+      const aceitaEmail = tipo === 'rec' && FUNCOES_COM_EMAIL.includes(funcao);
+      const reg = window.emailsTemporarios && window.emailsTemporarios[`${tipo}|${dia}|${key}`];
+      const ateEmail = (reg && reg.email === valorAtual) ? fmtDataHora(reg.em + EMAIL_VALIDADE_MS) : '';
+      return { valorAtual, html: buildOptionsHTML(dia, escalados, valorAtual, { aceitaEmail, ateEmail }, !completo) };
+    }
+
+    // Deixa os campos do dia "leves" (só com o nome escolhido).
+    // A lista completa só é montada quando alguém clica no campo (ver prepararSelectCompleto).
+    function filtrarOpcoesDoDia(tipo, dia) {
       const container = document.getElementById(tipo === 'rec' ? 'tab-recebimento' : 'tab-doublecheck');
-      container.querySelectorAll(`select[id^="${tipo}_${dia}_"]`).forEach(sel => {
+      container.querySelectorAll(`select[data-funcao][id^="${tipo}_${dia}_"]`).forEach(sel => {
         const key = sel.id.substring(`${tipo}_${dia}_`.length);
-        const valorAtual = dados[key] || '';
-        const aceitaEmail = tipo === 'rec' && FUNCOES_COM_EMAIL.includes(sel.dataset.funcao);
-        const reg = window.emailsTemporarios && window.emailsTemporarios[`${tipo}|${dia}|${key}`];
-        const ateEmail = (reg && reg.email === valorAtual) ? fmtDataHora(reg.em + EMAIL_VALIDADE_MS) : '';
-        sel.innerHTML = buildOptionsHTML(dia, escalados, valorAtual, { aceitaEmail, ateEmail });
-        sel.value = valorAtual;
+        const o = opcoesDoCampo(tipo, dia, key, sel.dataset.funcao, false, null);
+        sel.innerHTML = o.html;
+        sel.value = o.valorAtual;
+        delete sel.dataset.completo;
       });
     }
+
+    // REGRA: operador já escalado no dia não aparece de novo nas listas dos outros postos
+    // daquele dia (vale por setor: Recebimento e Double Check separados)
+    function prepararSelectCompleto(sel) {
+      if (!sel || sel.disabled || sel.dataset.completo === '1') return;
+      const m = sel.id.match(/^(rec|dc)_([a-z]+)_(.+)$/);
+      if (!m || !diasSemana.includes(m[2])) return;
+      const [, tipo, dia, key] = m;
+      const dados = ((tipo === 'rec') ? window.escalaRecebimento : window.escalaDoubleCheck)[dia] || {};
+      const escalados = new Set(Object.values(dados).filter(n => n && n.trim() !== ''));
+      const o = opcoesDoCampo(tipo, dia, key, sel.dataset.funcao, true, escalados);
+      sel.innerHTML = o.html;
+      sel.value = o.valorAtual;
+      sel.dataset.completo = '1';
+    }
+    ['mousedown', 'focusin', 'touchstart'].forEach(ev => document.addEventListener(ev, e => {
+      const sel = e.target && e.target.closest ? e.target.closest('select[data-funcao]') : null;
+      if (sel) prepararSelectCompleto(sel);
+    }, { capture: true, passive: true }));
 
     function buildLetterOptionsHTML(letraSelecionada) {
       let html = '';
@@ -1990,7 +2044,7 @@
       let htmlFinal = '';
 
       diasSemana.forEach(dia => {
-        const optionsHtml = buildOptionsHTML(dia);
+        const optionsHtml = '<option value="">- Selecione -</option>';
         let contentHtml = '';
 
         // MONTAR AS COLUNAS DE MESAS LADO A LADO
@@ -2142,7 +2196,7 @@
       let htmlFinal = '';
 
       diasSemana.forEach(dia => {
-        const optionsHtml = buildOptionsHTML(dia);
+        const optionsHtml = '<option value="">- Selecione -</option>';
         let contentHtml = '';
 
         // 24 MESAS NORMAIS, AGRUPADAS DE 2 EM 2 (MESA 1/2, 3/4 ... 23/24)
@@ -2630,8 +2684,8 @@
     function avisarVazios(lista) {
       const comVazio = lista.filter(x => x.vazios > 0);
       if (!comVazio.length) return;
-      alert('Alguns postos ficaram vazios por falta de pessoas selecionadas, presentes e com a competência:\n' +
-        comVazio.map(x => `• ${nomesDias[x.dia]}: ${x.vazios} posto(s) vazio(s)`).join('\n'));
+      setTimeout(() => alert('Alguns postos ficaram vazios por falta de pessoas selecionadas, presentes e com a competência:\n' +
+        comVazio.map(x => `• ${nomesDias[x.dia]}: ${x.vazios} posto(s) vazio(s)`).join('\n')), 150);
     }
 
     // Conta quantas vezes cada pessoa já fez cada função nos outros dias da semana
@@ -3132,7 +3186,8 @@
       setTimeout(() => {
         html2canvas(captureArea, {
           backgroundColor: document.body.classList.contains('tema-claro') ? '#eef2f7' : '#0d0f17',
-          scale: 4,
+          // 3x para 1 dia, 2x para a semana inteira (em 4x a imagem ficava gigante e travava)
+          scale: diasParaImprimir.length > 1 ? 2 : 3,
           useCORS: true,
           logging: false,
           windowWidth: 1920,
@@ -3143,10 +3198,12 @@
               area.style.mozOsxFontSmoothing = 'grayscale';
             }
           }
-        }).then(canvas => {
+        }).then(canvas => new Promise(res => canvas.toBlob(blob => res(blob), 'image/png'))).then(blob => {
+          if (window.urlImagemEscala) URL.revokeObjectURL(window.urlImagemEscala);
+          const url = window.urlImagemEscala = URL.createObjectURL(blob);
           previewBox.innerHTML = '';
           const img = document.createElement('img');
-          img.src = canvas.toDataURL('image/png', 1.0);
+          img.src = url;
           img.style.maxWidth = '100%';
           img.style.borderRadius = '8px';
           img.style.border = '1px solid #334155';
@@ -3155,9 +3212,12 @@
           const nomeArquivo = `Escala_${window.turnoAtual}_${setor.toUpperCase()}_${window.semanaInicio}.png`;
 
           const btnDownload = document.getElementById('downloadImageBtn');
-          btnDownload.href = canvas.toDataURL('image/png', 1.0);
+          btnDownload.href = url;
           btnDownload.download = nomeArquivo;
           btnDownload.style.display = 'inline-block';
+        }).catch(err => {
+          console.error(err);
+          previewBox.innerHTML = '<span style="font-size: 11px; color: #f87171; font-weight: bold;">Não foi possível gerar a imagem. Tente imprimir só um dia.</span>';
         });
       }, 200);
     }
