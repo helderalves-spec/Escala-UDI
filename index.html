@@ -273,6 +273,71 @@
     .item-sorteio.item-fora { opacity: 0.45; cursor: not-allowed; }
     .grupo-sorteio-titulo { font-size: 10px; font-weight: 800; color: #94a3b8; text-transform: uppercase; margin: 8px 0 4px 0; }
 
+    /* TELA CHEIA DE UM DIA */
+    body.modo-tela-cheia { padding: 8px; }
+    body.modo-tela-cheia > .top-bar, body.modo-tela-cheia > .profile-bar, body.modo-tela-cheia > .turno-nav,
+    body.modo-tela-cheia > .planilha-bar, body.modo-tela-cheia > .tabs-nav, body.modo-tela-cheia #mainHeaderPanel { display: none !important; }
+    body.modo-tela-cheia .tab-content .day-block:not(.bloco-tela-cheia) { display: none !important; }
+    body.modo-tela-cheia .day-block.bloco-tela-cheia { display: block !important; margin: 0; min-height: calc(100vh - 16px); }
+
+    /* ============ TEMA CLARO ============ */
+    body.tema-claro { background: #eef2f7; color: #0f172a; }
+    body.tema-claro .profile-bar, body.tema-claro .planilha-bar, body.tema-claro .day-block,
+    body.tema-claro .pivot-container { background: #ffffff; border-color: #cbd5e1; }
+    body.tema-claro .sticky-header-panel, body.tema-claro .modal-card { background: #ffffff; border-color: #3b82f6; box-shadow: 0 8px 20px rgba(15,23,42,0.15); }
+    body.tema-claro .mesa-layout-card, body.tema-claro .dc-pair-card, body.tema-claro .unallocated-box,
+    body.tema-claro .secao-sorteio { background: #f8fafc; border-color: #cbd5e1; }
+    body.tema-claro .extra-card, body.tema-claro .card-capacidade-large { background: #f8fafc; border-color: #3b82f6; }
+    body.tema-claro .slot, body.tema-claro .dc-single-mesa, body.tema-claro .volumoso-par { background: #ffffff; border-color: #cbd5e1; }
+    body.tema-claro .slot select, body.tema-claro .select-letter, body.tema-claro .login-input, body.tema-claro .semana-input,
+    body.tema-claro .link-input, body.tema-claro .filter-select, body.tema-claro .search-input,
+    body.tema-claro .add-names-controls textarea { background: #ffffff; color: #0f172a; border-color: #94a3b8; color-scheme: light; }
+    body.tema-claro .search-input { color: #a16207; }
+    body.tema-claro .select-letter { color: #1d4ed8; }
+    body.tema-claro .slot label, body.tema-claro .card-title { color: #475569; }
+    body.tema-claro .pos-abastecedor label { color: #b45309; }
+    body.tema-claro .chip-user { background: #e2e8f0; border-color: #cbd5e1; color: #0f172a; }
+    body.tema-claro .chip-user.chip-folga { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+    body.tema-claro .chip-user.chip-ausente { background: #fee2e2; border-color: #f87171; color: #991b1b; }
+    body.tema-claro .tabs-nav { border-bottom-color: #cbd5e1; }
+    body.tema-claro .tab-btn { background: #ffffff; color: #475569; border-color: #cbd5e1; }
+    body.tema-claro .tab-btn.active { background: #3b82f6; color: #ffffff; border-color: #60a5fa; }
+    body.tema-claro .turno-btn { background: #ffffff; color: #475569; border-color: #cbd5e1; }
+    body.tema-claro .turno-btn.am.active { background: #b45309; border-color: #f59e0b; color: #fff; }
+    body.tema-claro .turno-btn.pm.active { background: #4338ca; border-color: #818cf8; color: #fff; }
+    body.tema-claro .unallocated-title { color: #0369a1; }
+    body.tema-claro .folgas-title { color: #b45309; }
+    body.tema-claro .add-names-box h3, body.tema-claro .search-box h3, body.tema-claro .modal-header h2,
+    body.tema-claro .volumoso-par-title, body.tema-claro .secao-sorteio-topo { color: #1d4ed8; }
+    body.tema-claro .modal-header { border-bottom-color: #cbd5e1; }
+    body.tema-claro .legenda-codigos { color: #475569; }
+    body.tema-claro .legenda-codigos b { filter: brightness(0.55) saturate(1.6); }
+    body.tema-claro .btn-outline-blue { color: #2563eb; }
+    body.tema-claro .btn-outline-purple { color: #7e22ce; }
+    body.tema-claro .btn-outline-yellow { color: #a16207; }
+    body.tema-claro .btn-outline-red { color: #dc2626; }
+    body.tema-claro .status-saved { background: #d1fae5; color: #065f46; }
+    body.tema-claro .status-saving { background: #fef9c3; color: #854d0e; }
+    body.tema-claro .status-erro { background: #fee2e2; color: #991b1b; }
+    body.tema-claro .status-neutro { background: #e2e8f0; color: #475569; border-color: #cbd5e1; }
+    body.tema-claro .pivot-table th, body.tema-claro .pivot-table td { border-color: #cbd5e1; }
+    body.tema-claro .pivot-table th { background: #f1f5f9; color: #0369a1; }
+    body.tema-claro .pivot-table tr:hover { background: #f1f5f9; }
+    body.tema-claro .pivot-col-operator { background: #f8fafc; color: #0f172a; }
+    body.tema-claro .pivot-total-col { background: #e2e8f0; color: #a16207; }
+    body.tema-claro .pivot-table tfoot tr { background: #e2e8f0 !important; }
+    body.tema-claro .pivot-table tfoot td { color: #a16207 !important; }
+    body.tema-claro .pivot-cell-val.active-count { color: #0369a1; }
+    body.tema-claro .pivot-cell-val.high-count { color: #15803d; }
+    body.tema-claro table.custom-table th, body.tema-claro table.custom-table td { border-color: #cbd5e1; }
+    body.tema-claro table.custom-table th { background: #f1f5f9; color: #0369a1; }
+    body.tema-claro table.custom-table tr:nth-child(even) { background: #f8fafc; }
+    body.tema-claro .skill-item { background: #ffffff; border-color: #cbd5e1; }
+    body.tema-claro #captureArea { background: #eef2f7; color: #0f172a; }
+    body.tema-claro .print-name-box { background: #ffffff; border-color: #cbd5e1; color: #1d4ed8; }
+    body.tema-claro .print-name-box.empty { color: #94a3b8; }
+    body.tema-claro .day-header .btn { background: rgba(0,0,0,0.35); color: #ffffff; border-color: rgba(255,255,255,0.55); }
+
     /* OCULTAR ELEMENTOS ADMIN QUANDO ESPECTADOR */
     body.is-viewer .admin-only { display: none !important; }
   </style>
@@ -311,6 +376,7 @@
     <h1>Gerenciador de Escalas Pro (Segunda a Domingo) - <span id="tituloTurno">AM</span></h1>
     <div class="action-buttons">
       <span id="storageStatus" class="status-badge status-saving">⏳ Conectando à nuvem...</span>
+      <button id="btnTema" class="btn btn-outline-blue" onclick="alternarTema()">☀️ Tela clara</button>
       <button class="btn btn-outline-yellow admin-only" onclick="abrirModalSkills()">🎯 Skills / Competências</button>
       <button class="btn btn-outline-blue" onclick="abrirModalPrint()">📷 Imagem (.png HD)</button>
       <button class="btn btn-outline-purple admin-only" onclick="sortearSemana()">🎲 Sortear Escala</button>
@@ -367,6 +433,8 @@
       <b style="color:#fde68a;">DSR, FO, AM = folga</b> ·
       <b style="color:#fca5a5;">outros códigos (F, FC, AL, FE, DV, DF, NC...) = ausente</b>.
       Quem está de folga ou ausente não entra no sorteio e aparece bloqueado (🚫) nas listas daquele dia.
+      <b style="color:#93c5fd;">DIARISTA</b> pode ser colocado em qualquer posto, quantas vezes quiser.
+      Em <b style="color:#93c5fd;">Bipador e Etiquetador</b> dá para colocar um <b style="color:#93c5fd;">e-mail</b> (opção ✉️ na lista); ele some sozinho depois de 12 horas.
       Cada colaborador vai para a escala (AM ou PM) que tem o seu <b>Líder</b> da planilha; para mudar ou incluir líderes, use o ✏️ ao lado do nome do líder.
     </div>
   </div>
@@ -713,6 +781,18 @@
 
     const ALFABETO = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
+    /* ---------- DIARISTA e E-MAIL TEMPORÁRIO ----------
+       - DIARISTA: aparece em todas as listas e pode repetir à vontade (no mesmo dia também).
+       - E-mail: só em Bipador e Etiquetador do Recebimento. Some depois de 12 horas. */
+    const DIARISTA = 'DIARISTA';
+    const OPC_EMAIL = '__EMAIL__';
+    const EMAIL_VALIDADE_MS = 12 * 60 * 60 * 1000;
+    const FUNCOES_COM_EMAIL = ['bipador', 'etiquetador'];
+    function ehEmail(v) { return /^[^\s@"'<>&]+@[^\s@"'<>&]+\.[^\s@"'<>&]{2,}$/.test(String(v || '')); }
+    function fmtDataHora(ms) {
+      return new Date(ms).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    }
+
     // ESTRUTURA DE COLUNAS DAS MESAS DO RECEBIMENTO
     const colunasMesasRec = [
       {
@@ -898,7 +978,8 @@
         escalaDoubleCheck: {},
         letrasOperadores: {},
         colaboradoresManuais: [],
-        configSorteio: { rec: {}, dc: {} }
+        configSorteio: { rec: {}, dc: {} },
+        emailsTemporarios: {}
       };
     }
 
@@ -912,6 +993,7 @@
       if (!Array.isArray(estado.colaboradoresManuais)) estado.colaboradoresManuais = [];
       if (!estado.configSorteio || typeof estado.configSorteio !== 'object') estado.configSorteio = {};
       ['rec', 'dc'].forEach(t => { if (!estado.configSorteio[t]) estado.configSorteio[t] = {}; });
+      if (!estado.emailsTemporarios || typeof estado.emailsTemporarios !== 'object') estado.emailsTemporarios = {};
       // Postos que deixaram de existir: Mesa 11/12 sem abastecedor/etiquetador
       // e Goleiro com só 2 pessoas (antes eram 4)
       const POSTOS_REMOVIDOS = ['m11_12_abastecedor', 'm11_12_etiquetador_1', 'm11_12_etiquetador_2',
@@ -930,7 +1012,8 @@
         escalaDoubleCheck: window.escalaDoubleCheck,
         letrasOperadores: window.letrasOperadores,
         colaboradoresManuais: window.colaboradoresManuais,
-        configSorteio: window.configSorteio
+        configSorteio: window.configSorteio,
+        emailsTemporarios: window.emailsTemporarios
       };
     };
 
@@ -946,6 +1029,7 @@
       window.letrasOperadores = e.letrasOperadores;
       window.colaboradoresManuais = e.colaboradoresManuais;
       window.configSorteio = e.configSorteio;
+      window.emailsTemporarios = e.emailsTemporarios;
     }
 
     function atualizarBotoesTurno() {
@@ -1410,6 +1494,8 @@
       document.getElementById('linkPlanilhaInput').value = window.linkPlanilha || '';
       atualizarStatusPlanilha();
       definirSemana(null); // abre na semana atual (já renderiza)
+      limparEmailsExpirados();
+      setInterval(limparEmailsExpirados, 60 * 1000); // confere a cada minuto
       conectarNuvem();
     };
 
@@ -1582,6 +1668,7 @@
       }
       processarPlanilhaAutomatica(val);
       sincronizarSeNecessario();
+      limparEmailsExpirados();
       window.atualizarStatusNuvem();
       if (primeira) liberarFilaNuvem();
     }
@@ -1790,12 +1877,62 @@
       validarDuplicidades();
       renderQuickFuncoes();
       aplicarPermissoesPerfil();
+      aplicarTelaCheia();
     };
+
+    /* ---------- TELA CHEIA DE UM DIA ----------
+       Mostra só o card do dia escolhido, ocupando a tela toda.
+       Continua aberto mesmo quando a escala é atualizada pela nuvem. */
+    window.telaCheiaId = null;
+
+    function aplicarTelaCheia() {
+      document.body.classList.toggle('modo-tela-cheia', !!window.telaCheiaId);
+      document.querySelectorAll('.day-block').forEach(b => b.classList.toggle('bloco-tela-cheia', b.id === window.telaCheiaId));
+      document.querySelectorAll('.btn-tela-cheia').forEach(btn => {
+        btn.textContent = btn.dataset.bloco === window.telaCheiaId ? '✕ Sair da tela cheia' : '⛶ Tela cheia';
+      });
+    }
+
+    function alternarTelaCheia(blocoId) {
+      if (window.telaCheiaId === blocoId) { sairTelaCheia(); return; }
+      window.telaCheiaId = blocoId;
+      aplicarTelaCheia();
+      window.scrollTo(0, 0);
+      const de = document.documentElement;
+      if (!document.fullscreenElement && de.requestFullscreen) de.requestFullscreen().catch(() => {});
+    }
+
+    function sairTelaCheia() {
+      window.telaCheiaId = null;
+      aplicarTelaCheia();
+      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+    }
+
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement && window.telaCheiaId) sairTelaCheia();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && window.telaCheiaId && !document.querySelector('.modal-overlay.active')) sairTelaCheia();
+    });
+
+    /* ---------- TEMA CLARO / ESCURO (fica salvo neste computador) ---------- */
+    function aplicarTema(claro) {
+      document.body.classList.toggle('tema-claro', claro);
+      const btn = document.getElementById('btnTema');
+      if (btn) btn.textContent = claro ? '🌙 Tela escura' : '☀️ Tela clara';
+    }
+    function alternarTema() {
+      const claro = !document.body.classList.contains('tema-claro');
+      aplicarTema(claro);
+      try { localStorage.setItem('escalaTema', claro ? 'claro' : 'escuro'); } catch (e) {}
+    }
+    try { aplicarTema(localStorage.getItem('escalaTema') === 'claro'); } catch (e) { aplicarTema(false); }
 
     // Monta a lista do dia: disponíveis primeiro, depois quem está de folga/ausente (bloqueado)
     // escaladosNoDia: nomes já escalados em outro posto do mesmo dia (não aparecem na lista)
     // valorAtual: nome escolhido neste próprio campo (sempre aparece)
-    function buildOptionsHTML(dia, escaladosNoDia, valorAtual) {
+    // extras: { aceitaEmail, ateEmail } (usado só nos campos de Bipador/Etiquetador)
+    function buildOptionsHTML(dia, escaladosNoDia, valorAtual, extras) {
       let disponiveis = '';
       let bloqueados = '';
       for (let i = 0; i < window.colaboradores.length; i++) {
@@ -1812,7 +1949,14 @@
           disponiveis += `<option value="${nomeCompleto}"${sel}>${nomeAbreviado}</option>`;
         }
       }
-      return '<option value="">- Selecione -</option>' + disponiveis + bloqueados;
+      let especiais = `<option value="${DIARISTA}"${valorAtual === DIARISTA ? ' selected' : ''}>👷 DIARISTA</option>`;
+      if (extras && extras.aceitaEmail) {
+        if (ehEmail(valorAtual)) {
+          especiais += `<option value="${valorAtual}" selected>✉️ ${valorAtual}${extras.ateEmail ? ' · até ' + extras.ateEmail : ''}</option>`;
+        }
+        especiais += `<option value="${OPC_EMAIL}">✉️ ${ehEmail(valorAtual) ? 'Trocar' : 'Colocar'} e-mail (some em 12h)</option>`;
+      }
+      return '<option value="">- Selecione -</option>' + especiais + disponiveis + bloqueados;
     }
 
     // REGRA: operador já escalado no dia não aparece de novo nas listas dos outros postos
@@ -1824,7 +1968,10 @@
       container.querySelectorAll(`select[id^="${tipo}_${dia}_"]`).forEach(sel => {
         const key = sel.id.substring(`${tipo}_${dia}_`.length);
         const valorAtual = dados[key] || '';
-        sel.innerHTML = buildOptionsHTML(dia, escalados, valorAtual);
+        const aceitaEmail = tipo === 'rec' && FUNCOES_COM_EMAIL.includes(sel.dataset.funcao);
+        const reg = window.emailsTemporarios && window.emailsTemporarios[`${tipo}|${dia}|${key}`];
+        const ateEmail = (reg && reg.email === valorAtual) ? fmtDataHora(reg.em + EMAIL_VALIDADE_MS) : '';
+        sel.innerHTML = buildOptionsHTML(dia, escalados, valorAtual, { aceitaEmail, ateEmail });
         sel.value = valorAtual;
       });
     }
@@ -1922,7 +2069,8 @@
             const indexOp = (col - 1) * 4 + row;
             const keyLetra = `extra_card_8p_${indexOp}`;
             const letraSalva = (window.letrasOperadores[dia] && window.letrasOperadores[dia][keyLetra]) ? window.letrasOperadores[dia][keyLetra] : 'A';
-            const rotuloSlot = (row === 1) ? `PESCADOR ${indexOp}` : `OPERADOR ${indexOp}`;
+            // Numeração de 1 a 4 em todas as ruas (colunas)
+            const rotuloSlot = (row === 1) ? `PESCADOR 1` : `OPERADOR ${row}`;
 
             // Seleção de letra exibida APENAS na PRIMEIRA LINHA (row === 1)
             const elementoLetra = (row === 1) ? `
@@ -1960,10 +2108,11 @@
             <div class="day-header ${dia}">
               <span>RECEBIMENTO GERAL ${window.turnoAtual} - ${nomesDias[dia].toUpperCase()} <span class="day-date">${fmtCurta(dataDoDia(dia))}</span></span>
               ${htmlResumoDia(dia)}${htmlResumoSorteio('rec', dia)}
-              <div class="day-header-actions admin-only">
-                <button class="btn btn-outline-yellow btn-sm" onclick="abrirConfigSorteio('rec', '${dia}')">⚙️ Sorteio</button>
-                <button class="btn btn-outline-purple btn-sm" onclick="sortearDia('rec', '${dia}')">🎲 Sortear Dia</button>
-                <button class="btn btn-outline-red btn-sm" onclick="resetarDia('rec', '${dia}')">🧹 Resetar</button>
+              <div class="day-header-actions">
+                <button class="btn btn-outline-blue btn-sm btn-tela-cheia" data-bloco="block_rec_${dia}" onclick="alternarTelaCheia('block_rec_${dia}')">⛶ Tela cheia</button>
+                <button class="btn btn-outline-yellow btn-sm admin-only" onclick="abrirConfigSorteio('rec', '${dia}')">⚙️ Sorteio</button>
+                <button class="btn btn-outline-purple btn-sm admin-only" onclick="sortearDia('rec', '${dia}')">🎲 Sortear Dia</button>
+                <button class="btn btn-outline-red btn-sm admin-only" onclick="resetarDia('rec', '${dia}')">🧹 Resetar</button>
               </div>
             </div>
             <div class="mesas-row-container">${contentHtml}</div>
@@ -2034,10 +2183,11 @@
             <div class="day-header ${dia}">
               <span>DOUBLE CHECK ${window.turnoAtual} - ${nomesDias[dia].toUpperCase()} <span class="day-date">${fmtCurta(dataDoDia(dia))}</span></span>
               ${htmlResumoDia(dia)}${htmlResumoSorteio('dc', dia)}
-              <div class="day-header-actions admin-only">
-                <button class="btn btn-outline-yellow btn-sm" onclick="abrirConfigSorteio('dc', '${dia}')">⚙️ Sorteio</button>
-                <button class="btn btn-outline-purple btn-sm" onclick="sortearDia('dc', '${dia}')">🎲 Sortear Dia</button>
-                <button class="btn btn-outline-red btn-sm" onclick="resetarDia('dc', '${dia}')">🧹 Resetar</button>
+              <div class="day-header-actions">
+                <button class="btn btn-outline-blue btn-sm btn-tela-cheia" data-bloco="block_dc_${dia}" onclick="alternarTelaCheia('block_dc_${dia}')">⛶ Tela cheia</button>
+                <button class="btn btn-outline-yellow btn-sm admin-only" onclick="abrirConfigSorteio('dc', '${dia}')">⚙️ Sorteio</button>
+                <button class="btn btn-outline-purple btn-sm admin-only" onclick="sortearDia('dc', '${dia}')">🎲 Sortear Dia</button>
+                <button class="btn btn-outline-red btn-sm admin-only" onclick="resetarDia('dc', '${dia}')">🧹 Resetar</button>
               </div>
             </div>
             <div class="mesas-row-container">${contentHtml}</div>
@@ -2084,16 +2234,67 @@
 
     function salvarSelecao(tipo, dia, key, val) {
       if (window.perfilAtual !== 'admin') return;
+      const escala = (tipo === 'rec') ? window.escalaRecebimento : window.escalaDoubleCheck;
+      const anterior = escala[dia][key] || '';
 
-      if (tipo === 'rec') {
-        window.escalaRecebimento[dia][key] = val;
-      } else {
-        window.escalaDoubleCheck[dia][key] = val;
+      if (val === OPC_EMAIL) {
+        const sel = document.getElementById(`${tipo}_${dia}_${key}`);
+        const digitado = prompt('Digite o e-mail para este posto.\nEle some sozinho depois de 12 horas.', ehEmail(anterior) ? anterior : '');
+        if (digitado === null) { if (sel) sel.value = anterior; return; }
+        const email = digitado.trim().toLowerCase();
+        if (!ehEmail(email)) {
+          alert('E-mail inválido. Exemplo: nome@empresa.com');
+          if (sel) sel.value = anterior;
+          return;
+        }
+        val = email;
       }
+
+      escala[dia][key] = val;
+      // Controle do prazo de 12h do e-mail
+      const idEmail = `${tipo}|${dia}|${key}`;
+      if (ehEmail(val)) window.emailsTemporarios[idEmail] = { email: val, em: Date.now() };
+      else delete window.emailsTemporarios[idEmail];
       filtrarOpcoesDoDia(tipo, dia);
       atualizarNaoEscalados();
       validarDuplicidades();
 
+      if (window.agendarAutoSave) window.agendarAutoSave();
+    }
+
+    // Apaga dos postos os e-mails com mais de 12 horas (em AM e PM)
+    function limparEmailsExpirados() {
+      if (!window.salvarEstadoTurnoAtual) return;
+      window.salvarEstadoTurnoAtual();
+      const agora = Date.now();
+      let mudou = false;
+      TURNOS.forEach(turno => {
+        const est = window.dadosTurnos[turno];
+        if (!est) return;
+        garantirDias(est);
+        const reg = est.emailsTemporarios;
+        const vistos = new Set();
+        [['rec', 'escalaRecebimento'], ['dc', 'escalaDoubleCheck']].forEach(([tipo, campo]) => {
+          diasSemana.forEach(dia => {
+            const d = est[campo][dia];
+            Object.keys(d).forEach(key => {
+              const v = d[key];
+              if (!ehEmail(v)) return;
+              const id = `${tipo}|${dia}|${key}`;
+              const r = reg[id];
+              if (!r || r.email !== v) { reg[id] = { email: v, em: agora }; vistos.add(id); mudou = true; return; }
+              if (agora - r.em >= EMAIL_VALIDADE_MS) { delete d[key]; delete reg[id]; mudou = true; return; }
+              vistos.add(id);
+            });
+          });
+        });
+        Object.keys(reg).forEach(id => { if (!vistos.has(id)) { delete reg[id]; mudou = true; } });
+      });
+      if (!mudou) return;
+      carregarEstadoTurno(window.turnoAtual);
+      window.renderEstruturas();
+      if (abaAtual === 'dinamica') renderTabelaDinamica();
+      buscarColaborador();
       if (window.agendarAutoSave) window.agendarAutoSave();
     }
 
@@ -2655,7 +2856,7 @@
 
         const contadorPessoaDia = {};
         selectsDoDia.forEach(s => {
-          if (s.value && s.value !== '') {
+          if (s.value && s.value !== '' && s.value !== DIARISTA) {
             contadorPessoaDia[s.value] = (contadorPessoaDia[s.value] || 0) + 1;
           }
         });
@@ -2664,6 +2865,7 @@
           const nome = selectEl.value;
           const funcao = selectEl.getAttribute('data-funcao');
 
+          if (nome === DIARISTA) return; // pode repetir à vontade
           if (nome && nome !== '') {
             // Escalado em dia de folga/ausência segundo a planilha
             const st = statusColaborador(nome, dia);
@@ -2922,14 +3124,14 @@
 
       captureArea.querySelectorAll('button').forEach(b => b.remove());
       captureArea.querySelectorAll('.badge-sorteio').forEach(b => b.remove());
-      captureArea.querySelectorAll('.day-block').forEach(b => b.classList.remove('day-hidden'));
+      captureArea.querySelectorAll('.day-block').forEach(b => b.classList.remove('day-hidden', 'bloco-tela-cheia'));
 
       const previewBox = document.getElementById('previewContainer');
       previewBox.innerHTML = '<span style="font-size: 11px; color: #38bdf8; font-weight: bold;">⚡ Processando e gerando imagem Ultra HD (Aguarde alguns segundos)...</span>';
 
       setTimeout(() => {
         html2canvas(captureArea, {
-          backgroundColor: '#0d0f17',
+          backgroundColor: document.body.classList.contains('tema-claro') ? '#eef2f7' : '#0d0f17',
           scale: 4,
           useCORS: true,
           logging: false,
