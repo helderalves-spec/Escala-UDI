@@ -278,7 +278,18 @@
     body.modo-tela-cheia > .top-bar, body.modo-tela-cheia > .profile-bar, body.modo-tela-cheia > .turno-nav,
     body.modo-tela-cheia > .planilha-bar, body.modo-tela-cheia > .tabs-nav, body.modo-tela-cheia #mainHeaderPanel { display: none !important; }
     body.modo-tela-cheia .tab-content .day-block:not(.bloco-tela-cheia) { display: none !important; }
-    body.modo-tela-cheia .day-block.bloco-tela-cheia { display: block !important; margin: 0; min-height: calc(100vh - 16px); }
+    body.modo-tela-cheia .day-block.bloco-tela-cheia { display: block !important; margin: 0; }
+    body.modo-tela-cheia { background: #181b29; }
+    body.modo-tela-cheia.tema-claro { background: #ffffff; }
+    /* Na tela cheia os cards se reorganizam conforme a largura da tela
+       (mais colunas em tela grande, menos em tela pequena) */
+    .bloco-tela-cheia .mesas-row-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; align-items: start; }
+    .bloco-tela-cheia .mesas-column-group, .bloco-tela-cheia .extra-card, .bloco-tela-cheia .dc-pair-card { width: auto; min-width: 0; }
+    .bloco-tela-cheia .card-capacidade-large { grid-column: 1 / -1; }
+    /* Ruas do Card Capacidade: 10 lado a lado, ou 5 + 5, ou de 2 em 2 (nunca sobra uma sozinha) */
+    .bloco-tela-cheia .card-capacidade-large { container-type: inline-size; }
+    @container (max-width: 1450px) { .bloco-tela-cheia .grid-10col { grid-template-columns: repeat(5, 1fr); } }
+    @container (max-width: 720px) { .bloco-tela-cheia .grid-10col { grid-template-columns: repeat(2, 1fr); } }
 
     /* ============ TEMA CLARO ============ */
     body.tema-claro { background: #eef2f7; color: #0f172a; }
@@ -1913,7 +1924,35 @@
       document.querySelectorAll('.btn-tela-cheia').forEach(btn => {
         btn.textContent = btn.dataset.bloco === window.telaCheiaId ? '✕ Sair da tela cheia' : '⛶ Tela cheia';
       });
+      agendarAjusteTelaCheia();
     }
+
+    // Aumenta ou diminui o card para ocupar a altura da tela toda.
+    // Como os cards se reorganizam pela largura, procura o maior tamanho que ainda cabe.
+    function ajustarZoomTelaCheia() {
+      document.querySelectorAll('.day-block').forEach(b => {
+        if (!b.classList.contains('bloco-tela-cheia') && b.style.zoom) b.style.zoom = '';
+      });
+      const bloco = document.querySelector('.day-block.bloco-tela-cheia');
+      if (!bloco) return;
+      const alturaTela = window.innerHeight - 16;
+      const cabe = z => { bloco.style.zoom = z; return bloco.getBoundingClientRect().height <= alturaTela; };
+      let menor = 0.6, maior = 2.5;
+      if (!cabe(menor)) { bloco.style.zoom = menor; return; } // tela muito pequena: usa a rolagem
+      if (cabe(maior)) return;
+      for (let i = 0; i < 10; i++) {
+        const meio = (menor + maior) / 2;
+        if (cabe(meio)) menor = meio; else maior = meio;
+      }
+      bloco.style.zoom = menor;
+    }
+
+    let timerAjusteTelaCheia = null;
+    function agendarAjusteTelaCheia() {
+      clearTimeout(timerAjusteTelaCheia);
+      timerAjusteTelaCheia = setTimeout(() => requestAnimationFrame(ajustarZoomTelaCheia), 60);
+    }
+    window.addEventListener('resize', () => { if (window.telaCheiaId) agendarAjusteTelaCheia(); });
 
     function alternarTelaCheia(blocoId) {
       if (window.telaCheiaId === blocoId) { sairTelaCheia(); return; }
@@ -1932,6 +1971,7 @@
 
     document.addEventListener('fullscreenchange', () => {
       if (!document.fullscreenElement && window.telaCheiaId) sairTelaCheia();
+      else agendarAjusteTelaCheia();
     });
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape' && window.telaCheiaId && !document.querySelector('.modal-overlay.active')) sairTelaCheia();
@@ -3178,7 +3218,7 @@
 
       captureArea.querySelectorAll('button').forEach(b => b.remove());
       captureArea.querySelectorAll('.badge-sorteio').forEach(b => b.remove());
-      captureArea.querySelectorAll('.day-block').forEach(b => b.classList.remove('day-hidden', 'bloco-tela-cheia'));
+      captureArea.querySelectorAll('.day-block').forEach(b => { b.classList.remove('day-hidden', 'bloco-tela-cheia'); b.style.zoom = ''; });
 
       const previewBox = document.getElementById('previewContainer');
       previewBox.innerHTML = '<span style="font-size: 11px; color: #38bdf8; font-weight: bold;">⚡ Processando e gerando imagem Ultra HD (Aguarde alguns segundos)...</span>';
